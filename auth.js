@@ -57,6 +57,7 @@
   const openAuthBtn = document.getElementById("openAuthModalBtn");
   const authUserBox = document.getElementById("authUserBox");
   const authUserLabel = document.getElementById("authUserLabel");
+  const adminQuickNavItem = document.getElementById("adminQuickNavItem");
   const openAdminBtn = document.getElementById("openAdminDashboardBtn");
   const logoutBtn = document.getElementById("logoutBtn");
 
@@ -211,15 +212,15 @@
       authUserLabel.textContent = userProfile.name + " (" + roleText + statusSuffix + ")";
       openAuthBtn.hidden = true;
       authUserBox.hidden = false;
-      if (openAdminBtn) {
-        openAdminBtn.hidden = !isAdmin;
+      if (adminQuickNavItem) {
+        adminQuickNavItem.hidden = !isAdmin;
       }
     } else {
       authUserLabel.textContent = "";
       openAuthBtn.hidden = false;
       authUserBox.hidden = true;
-      if (openAdminBtn) {
-        openAdminBtn.hidden = true;
+      if (adminQuickNavItem) {
+        adminQuickNavItem.hidden = true;
       }
     }
   }
@@ -457,7 +458,7 @@
 
       updateHeaderAuthState({ name: displayName, role: resolvedRole, email: userEmail, isAdmin: adminFlag, status: resolvedStatus });
       const statusMsg = adminFlag
-        ? displayName + "님(관리자), 로그인되었습니다. 상단의 '관리자 대시보드'에서 회원을 관리할 수 있습니다."
+        ? displayName + "님(관리자), 로그인되었습니다. 우측 하단 네비게이션의 '관리자 대시보드'에서 회원을 관리할 수 있습니다."
         : (resolvedStatus === "approved"
           ? displayName + "님(" + roleLabel + "), 맞춤 강의실에 입장했습니다."
           : displayName + "님(" + roleLabel + "), 로그인되었습니다. (관리자 승인 대기 중)");
