@@ -75,6 +75,7 @@
   let selectedSignupRole = "staff";
   let lastTriggerEl = null;
   let firebaseHandles = null;
+  let isAuthActionInProgress = false;
 
   /**
    * 모달 내부 상태 메시지를 표시합니다.
@@ -337,6 +338,7 @@
     if (googleSignInBtn) {
       googleSignInBtn.disabled = true;
     }
+    isAuthActionInProgress = true;
 
     try {
       const fb = await ensureFirebase();
@@ -344,6 +346,7 @@
       const credential = await fb.authMod.signInWithPopup(fb.auth, provider);
       const user = credential.user;
       const displayName = user.displayName || (user.email ? user.email.split("@")[0] : "학습자");
+      const roleLabel = ROLE_DETAILS[selectedLoginRole].label;
 
       setStatusMessage(loginStatusEl, "회원 프로필을 저장하고 있습니다...", "info");
 
@@ -357,6 +360,7 @@
             name: displayName,
             email: user.email || "",
             role: selectedLoginRole,
+            roleLabel: roleLabel,
             provider: "google",
             createdAt: fb.fsMod.serverTimestamp(),
             lastLoginAt: fb.fsMod.serverTimestamp()
@@ -366,6 +370,7 @@
             userRef,
             {
               role: selectedLoginRole,
+              roleLabel: roleLabel,
               lastLoginAt: fb.fsMod.serverTimestamp()
             },
             { merge: true }
@@ -383,11 +388,12 @@
       }
 
       updateHeaderAuthState({ name: displayName, role: selectedLoginRole });
-      setStatusMessage(loginStatusEl, displayName + "님, 맞춤 강의실에 입장했습니다.", "success");
+      setStatusMessage(loginStatusEl, displayName + "님(" + roleLabel + "), 맞춤 강의실에 입장했습니다.", "success");
       window.setTimeout(closeAuthModal, 700);
     } catch (error) {
       setStatusMessage(loginStatusEl, formatFirebaseError(error), "error");
     } finally {
+      isAuthActionInProgress = false;
       if (googleSignInBtn) {
         googleSignInBtn.disabled = false;
       }
@@ -411,6 +417,7 @@
     }
 
     setStatusMessage(loginStatusEl, "로그인 정보를 확인하고 있습니다...", "info");
+    isAuthActionInProgress = true;
 
     try {
       const fb = await ensureFirebase();
@@ -431,11 +438,13 @@
       const userRef = fb.fsMod.doc(fb.db, "users", user.uid);
       const userSnap = await fb.fsMod.getDoc(userRef);
       const profile = userSnap.exists() ? userSnap.data() : {};
+      const roleLabel = ROLE_DETAILS[selectedLoginRole].label;
 
       await fb.fsMod.setDoc(
         userRef,
         {
           role: selectedLoginRole,
+          roleLabel: roleLabel,
           lastLoginAt: fb.fsMod.serverTimestamp()
         },
         { merge: true }
@@ -443,11 +452,13 @@
 
       const displayName = profile.name || user.displayName || emailToUse.split("@")[0];
       updateHeaderAuthState({ name: displayName, role: selectedLoginRole });
-      setStatusMessage(loginStatusEl, displayName + "님, 맞춤 강의실에 입장했습니다.", "success");
+      setStatusMessage(loginStatusEl, displayName + "님(" + roleLabel + "), 맞춤 강의실에 입장했습니다.", "success");
       idLoginForm.reset();
       window.setTimeout(closeAuthModal, 700);
     } catch (error) {
       setStatusMessage(loginStatusEl, formatFirebaseError(error), "error");
+    } finally {
+      isAuthActionInProgress = false;
     }
   }
 
@@ -483,7 +494,8 @@
       return;
     }
 
-    setStatusMessage(signupStatusEl, "회원 정보를 CLUADE-master 데이터베이스에 등록하고 있습니다...", "info");
+    setStatusMessage(signupStatusEl, "회원 정보를 데이터베이스에 등록하고 있습니다...", "info");
+    isAuthActionInProgress = true;
 
     try {
       const fb = await ensureFirebase();
@@ -498,6 +510,7 @@
 
       const credential = await fb.authMod.createUserWithEmailAndPassword(fb.auth, emailVal, passwordVal);
       const user = credential.user;
+      const roleLabel = ROLE_DETAILS[selectedSignupRole].label;
 
       if (fb.authMod.updateProfile) {
         await fb.authMod.updateProfile(user, { displayName: nameVal });
@@ -510,6 +523,7 @@
           userId: normalizedId,
           email: emailVal,
           role: selectedSignupRole,
+          roleLabel: roleLabel,
           organization: orgVal,
           department: deptVal,
           provider: "password",
@@ -524,11 +538,13 @@
       ]);
 
       updateHeaderAuthState({ name: nameVal, role: selectedSignupRole });
-      setStatusMessage(signupStatusEl, "회원가입이 완료되었습니다. 맞춤 강의실에 입장합니다.", "success");
+      setStatusMessage(signupStatusEl, nameVal + "님(" + roleLabel + "), 회원가입이 완료되었습니다.", "success");
       signupForm.reset();
       window.setTimeout(closeAuthModal, 800);
     } catch (error) {
       setStatusMessage(signupStatusEl, formatFirebaseError(error), "error");
+    } finally {
+      isAuthActionInProgress = false;
     }
   }
 
@@ -556,6 +572,9 @@
     try {
       const fb = await ensureFirebase();
       fb.authMod.onAuthStateChanged(fb.auth, async function handleAuthState(user) {
+        if (isAuthActionInProgress) {
+          return;
+        }
         if (!user) {
           updateHeaderAuthState(null);
           return;
