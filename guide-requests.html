@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>대시보드 작업 요청 및 /명령어 정리 | CLAUDE MASTER 과정</title>
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+KR:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="report-page">
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="12" y1="2.5" x2="12" y2="21.5"></line>
+            <line x1="2.5" y1="12" x2="21.5" y2="12"></line>
+            <line x1="5.3" y1="5.3" x2="18.7" y2="18.7"></line>
+            <line x1="18.7" y1="5.3" x2="5.3" y2="18.7"></line>
+          </svg>
+        </span>
+        <span class="brand-name">대시보드 작업 요청 · /명령어 정리</span>
+      </div>
+      <div class="report-header-actions">
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="화면 테마 전환">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span class="theme-label">다크 모드</span>
+        </button>
+        <button type="button" class="preset-btn" id="closePopupBtn">창 닫기</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner report-hero-inner">
+      <div class="hero-main">
+        <span class="report-meta">2026-12-09 · 상담일지 자동 작성 Agent 대시보드 담당자</span>
+        <h1 class="hero-title">대시보드 작업 요청 및 /명령어 정리</h1>
+        <p class="hero-lead">
+          1부에서는 작업 중 멈추기·되돌리기·다시 하기 표현과 주의사항을, 2부에서는 Claude Code 입력창에서 바로 쓰는 <code>/명령어</code>와 단축키를 정리했습니다.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <main class="report-shell">
+    <section class="lesson-section">
+      <h2 class="section-heading">1부. 다시 하기 · 되돌리기 · 취소 표현</h2>
+
+      <div class="sub-block">
+        <h3 class="sub-heading">1. 진행 중인 작업 멈추기</h3>
+        <div class="comparison-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>상황</th><th>자연어</th><th>명령어·키</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>지금 하는 작업을 바로 멈춤</td><td>(말보다 키가 빠름)</td><td><strong>Esc</strong> 한 번 (데스크톱 앱에서는 입력창의 정지 버튼)</td></tr>
+              <tr><td>멈춘 뒤 방향을 바꿈</td><td>"멈춰. 그건 하지 말고 ~만 해줘"</td><td>Esc를 누른 뒤 새 지시 입력</td></tr>
+              <tr><td>시작 전에 확인받기</td><td>"<strong>바로 고치지 말고 계획만</strong> 먼저 보여줘"</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sub-block">
+        <h3 class="sub-heading">2. 직전 작업 되돌리기 (취소)</h3>
+        <div class="comparison-table-wrap report-table-gap">
+          <table class="data-table">
+            <thead>
+              <tr><th>상황</th><th>자연어</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>방금 수정한 것 전체</td><td>"<strong>방금 고친 것 되돌려줘</strong>" / "<strong>직전 수정 전으로 돌려놔</strong>"</td></tr>
+              <tr><td>일부만</td><td>"검색 칸 추가는 두고, <strong>색 바꾼 것만 원래대로</strong> 해줘"</td></tr>
+              <tr><td>특정 시점으로</td><td>"<strong>대시보드 3차 끝난 상태로</strong> 되돌려줘"</td></tr>
+              <tr><td>되돌리기 전에 확인</td><td>"되돌리기 전에 <strong>무엇이 바뀌는지 먼저 알려줘</strong>"</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="info-note">
+          <strong>되돌리기의 한계 (중요):</strong> <code>Esc 두 번</code> 또는 <code>/rewind</code>는 <strong>Claude가 직접 고친 코드 파일</strong>(<code>index.html</code>, <code>dashboard.py</code> 등)만 되돌립니다.
+          프로그램 실행으로 생성된 <strong>Word 상담일지(<code>output/*.docx</code>)</strong>, 삭제된 파일, 후속 조치 체크 기록(<code>후속조치_완료.json</code>), 서버 재시작 상태는 되돌릴 수 없으므로 큰 작업 전에는 반드시 <strong>"작업 전에 폴더를 백업해 둬"</strong> 또는 <strong>"git으로 버전 관리 시작해줘"</strong>라고 요청하세요.
+        </div>
+      </div>
+
+      <div class="sub-block">
+        <h3 class="sub-heading">3. 다시 하기 (재작업)</h3>
+        <div class="comparison-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>상황</th><th>자연어</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>같은 요청을 다른 방식으로</td><td>"<strong>다른 방법으로 다시</strong> 해줘" / "<strong>처음부터 다시</strong> 만들어줘"</td></tr>
+              <tr><td>결과가 마음에 안 들 때</td><td>"<strong>되돌리고 다시</strong> 해줘. 이번엔 ~하게"</td></tr>
+              <tr><td>앞의 지시를 수정</td><td>"아까 말한 <strong>빨간색 말고 주황색으로</strong> 다시"</td></tr>
+              <tr><td>실패한 작업을 다시 시도</td><td>"<strong>오류 원인 확인하고 다시</strong> 실행해줘"</td></tr>
+              <tr><td>대화를 새로 시작</td><td><code>/clear</code> (지금까지 대화를 비우며 파일은 그대로 유지)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sub-block">
+        <h3 class="sub-heading">4. 서비스 안에서의 다시 하기 · 취소</h3>
+        <div class="comparison-table-wrap report-table-gap">
+          <table class="data-table">
+            <thead>
+              <tr><th>하고 싶은 것</th><th>대시보드에서</th><th>채팅·명령어로</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>상담일지 다시 만들기</td><td>상세 보기 <strong>[다시 작성]</strong> (경고 확인 창 표시)</td><td><code>python counsel_agent/agent.py --force memos/memo_NN.txt</code> 또는 "memo_03 일지 다시 작성해줘"</td></tr>
+              <tr><td>메모 내용 고치기</td><td>상세 보기 <strong>[메모 수정]</strong></td><td>"memo_06 상담일시를 ~로 고쳐줘"</td></tr>
+              <tr><td>후속 조치 완료 취소</td><td>체크 <strong>해제</strong></td><td>"memo_02 후속 조치 완료 표시 지워줘"</td></tr>
+              <tr><td>테스트 데이터 정리</td><td>—</td><td>"<strong>테스트로 만든 메모와 일지 지우고 샘플 상태로 원복</strong>해줘"</td></tr>
+              <tr><td>화면이 안 바뀜</td><td>브라우저 <strong>새로고침(F5)</strong></td><td>서버 코드 변경 시 "<strong>5000번 서버 재시작</strong>해줘"</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="info-note">
+          <strong>1부 요약:</strong> 멈출 때는 <strong>Esc</strong>, 되돌릴 때는 <strong>"방금 고친 것 되돌려줘"</strong> 또는 <strong>Esc 두 번 / <code>/rewind</code></strong>, 다시 할 때는 <strong>"되돌리고 이번엔 ~하게 다시"</strong>라고 요청합니다. Word 일지 등 실행 결과물은 되돌릴 수 없으므로 큰 작업 전에 백업을 권장합니다.
+        </div>
+      </div>
+    </section>
+
+    <section class="lesson-section">
+      <h2 class="section-heading">2부. 대시보드 작업에 쓸 /명령어</h2>
+      <p class="section-intro">
+        입력창에 <code>/</code>를 입력하면 현재 사용할 수 있는 명령어 목록이 표시됩니다. 아래 표를 참고해 필요한 시점에 골라 사용하세요.
+      </p>
+
+      <div class="sub-block">
+        <h3 class="sub-heading">1. 되돌리기 · 다시 하기 · 정리</h3>
+        <div class="comparison-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>명령어</th><th>하는 일</th><th>언제</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>/rewind</code></td><td>이전 메시지 시점으로 복귀 (대화만 / 코드만 / 둘 다 선택)</td><td>방금 수정이 마음에 안 들 때</td></tr>
+              <tr><td><code>/clear</code></td><td>대화를 비우고 새로 시작 (파일은 유지)</td><td>다른 작업으로 넘어갈 때</td></tr>
+              <tr><td><code>/compact</code></td><td>긴 대화를 핵심만 남기고 요약·압축</td><td>대화가 길어져 느려지거나 앞 내용을 잊을 때</td></tr>
+              <tr><td><code>/resume</code></td><td>예전 대화를 선택해 이어서 진행</td><td>어제 하던 작업을 계속할 때</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sub-block">
+        <h3 class="sub-heading">2. 프로젝트 기억 · 설정</h3>
+        <div class="comparison-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>명령어</th><th>하는 일</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>/init</code></td><td>폴더 구조를 분석해 <code>CLAUDE.md</code>(인수인계 문서) 초안 생성</td></tr>
+              <tr><td><code>/memory</code></td><td>Claude가 기억하는 내용(<code>CLAUDE.md</code> 등)을 열어 수정</td></tr>
+              <tr><td><code>/model</code></td><td>사용할 AI 모델 변경</td></tr>
+              <tr><td><code>/fast</code></td><td>빠른 모드 켜기/끄기</td></tr>
+              <tr><td><code>/permissions</code></td><td>권한 모드 선택 (Plan 모드 등)</td></tr>
+              <tr><td><code>/config</code></td><td>Code 설정 화면 열기</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sub-block">
+        <h3 class="sub-heading">3. 확인 · 점검 및 문서 만들기</h3>
+        <div class="comparison-table-wrap report-table-gap">
+          <table class="data-table">
+            <thead>
+              <tr><th>명령어</th><th>하는 일</th><th>참고</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>/run</code></td><td>앱(대시보드)을 실행해 바뀐 기능이 실제로 동작하는지 확인</td><td>실행 검증</td></tr>
+              <tr><td><code>/code-review</code></td><td>바뀐 코드에서 오류가 될 만한 곳 점검</td><td>git 미사용 폴더는 파일명 함께 지정</td></tr>
+              <tr><td><code>/simplify</code></td><td>바뀐 코드를 더 단순하고 깔끔하게 정리</td><td>파일명 함께 지정 권장</td></tr>
+              <tr><td><code>/security-review</code></td><td>바뀐 코드의 보안 문제 점검</td><td>파일명 함께 지정 권장</td></tr>
+              <tr><td><code>/docx</code> · <code>/xlsx</code> · <code>/pdf</code> · <code>/pptx</code></td><td>Word, 엑셀, PDF, 발표 자료 작성·수정</td><td>명령어 없이 "Word로 만들어줘"도 가능</td></tr>
+              <tr><td><code>/loop</code></td><td>같은 작업을 일정 간격으로 반복 (예: <code>/loop 10m 새 메모 확인</code>)</td><td>로컬 반복 확인용</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sub-block">
+        <h3 class="sub-heading">4. 함께 기억할 단축키</h3>
+        <div class="comparison-table-wrap report-table-gap">
+          <table class="data-table">
+            <thead>
+              <tr><th>키</th><th>하는 일</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Esc</strong></td><td>진행 중인 작업 즉시 멈춤</td></tr>
+              <tr><td><strong>Esc 두 번</strong></td><td><code>/rewind</code>(이전 시점 되돌리기)와 동일</td></tr>
+              <tr><td><strong>위 화살표 (↑)</strong></td><td>직전에 보낸 메시지 다시 불러와 수정 후 재전송</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="info-note">
+          <strong>2부 요약:</strong> 되돌릴 때 <code>/rewind</code>, 새 작업을 시작할 때 <code>/clear</code>, 기능이 실제로 되는지 확인할 때 <code>/run</code>을 가장 자주 사용합니다.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

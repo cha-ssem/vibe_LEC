@@ -1,0 +1,19 @@
+# 문서 및 원본 기획 파일 제외
+*.md
+*.MD
+*.txt
+*.TXT
+*.pdf
+*.PDF
+
+# 환경 변수 및 의존성·빌드 결과물
+.env
+.env.*
+node_modules/
+dist/
+build/
+
+# OS 임시 파일
+.DS_Store
+Thumbs.db
+desktop.ini

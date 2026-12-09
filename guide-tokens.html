@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Code 토큰 아끼는 전략 | CLAUDE MASTER 과정</title>
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+KR:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="report-page">
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="12" y1="2.5" x2="12" y2="21.5"></line>
+            <line x1="2.5" y1="12" x2="21.5" y2="12"></line>
+            <line x1="5.3" y1="5.3" x2="18.7" y2="18.7"></line>
+            <line x1="18.7" y1="5.3" x2="5.3" y2="18.7"></line>
+          </svg>
+        </span>
+        <span class="brand-name">토큰 아끼는 실무 전략</span>
+      </div>
+      <div class="report-header-actions">
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="화면 테마 전환">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span class="theme-label">다크 모드</span>
+        </button>
+        <button type="button" class="preset-btn" id="closePopupBtn">창 닫기</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner report-hero-inner">
+      <div class="hero-main">
+        <span class="report-meta">2026-12-09 · 상담일지 자동 작성 Agent 대시보드 담당자</span>
+        <h1 class="hero-title">Claude Code로 대시보드를 개발할 때 토큰 아끼는 전략</h1>
+        <p class="hero-lead">
+          토큰은 대부분 <strong>① 읽는 것(대화·파일·캡처) ② 쓰는 것(코드·보고) ③ 반복(만들고 되돌리고 다시 만들기)</strong>에서 소모됩니다.
+          1부는 한 번의 작업을 가볍게 하는 법, 2부는 잘못 만들어 다시 하는 일을 줄이는 전략입니다.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <main class="report-shell">
+    <section class="lesson-section">
+      <h2 class="section-heading">1부. 한 번의 작업을 가볍게 하기</h2>
+
+      <div class="sub-block">
+        <h3 class="sub-heading">1. 대화 관리 (효과가 가장 큼)</h3>
+        <div class="comparison-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>전략</th><th>방법</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>작업 단위로 대화 끊기</strong></td><td>한 기능이 끝나면 <code>/clear</code>로 새로 시작합니다. 대화가 길수록 메시지마다 앞 내용을 전부 다시 읽습니다.</td></tr>
+              <tr><td><strong>길어지면 줄이기</strong></td><td>같은 작업을 계속 이어야 하면 <code>/compact</code>로 요약합니다.</td></tr>
+              <tr><td><strong>인수인계는 CLAUDE.md에</strong></td><td>끊기 전에 "CLAUDE.md 진행 현황 갱신해줘"라고 요청하면 다음 대화는 이 문서만 읽고 이어갈 수 있습니다.</td></tr>
+              <tr><td><strong>CLAUDE.md는 짧게</strong></td><td>매 대화마다 읽히므로 끝난 단계의 세부 검증 기록은 별도 문서로 옮기고 요점만 남깁니다.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sub-block">
+        <h3 class="sub-heading">2. 요청을 구체적으로 (찾는 비용 줄이기)</h3>
+        <div class="comparison-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>비싼 요청</th><th>싼 요청</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>"대시보드 좀 좋게 바꿔줘"</td><td>"<code>index.html</code>의 상담 목록에 학생명 검색 칸 추가해줘"</td></tr>
+              <tr><td>"왜 안 되는지 봐줘"</td><td>"[메모 저장] 누르면 '저장 실패' 토스트가 떠. <code>dashboard.py</code>의 <code>/api/memo</code> 확인해줘"</td></tr>
+              <tr><td>오류 화면 전체를 캡처해서 붙이기</td><td>오류 <strong>문구만</strong> 복사해서 붙이기</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sub-block">
+        <h3 class="sub-heading">3. 확인(검증) · 출력 · 도구 선택 비용 줄이기</h3>
+        <div class="comparison-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>영역</th><th>실천 방법</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>작은 수정 묶기</strong></td><td>색·문구·순서 변경 같은 관련된 작은 수정은 한 메시지에 모아서 요청합니다.</td></tr>
+              <tr><td><strong>검증 가볍게</strong></td><td>"화면 캡처는 마지막에 한 장만", "글자 위주로 확인해줘", 단순 문구 수정은 "검증 생략"</td></tr>
+              <tr><td><strong>출력 줄이기</strong></td><td>"보고는 3줄로", "바뀐 것만 알려줘", "채팅에는 요약만, 내용은 파일로 저장해줘"</td></tr>
+              <tr><td><strong>모델·도구 선택</strong></td><td><code>/model</code>로 간단한 문구 수정은 가벼운 모델, 복잡한 설계·오류는 큰 모델로 분리. 사용량은 <code>/explain-usage</code>·<code>/context</code>로 확인</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="lesson-section">
+      <h2 class="section-heading">2부. 다시 하는 일을 줄이기</h2>
+      <p class="section-intro">
+        절약 효과는 1부보다 2부가 더 큽니다. 다만 문구·색 변경 같은 <strong>작은 수정에는 계획·검토를 붙이면 오히려 낭비</strong>가 되므로 작업 크기에 맞춰 적용합니다.
+      </p>
+
+      <div class="caution-grid report-table-gap">
+        <div class="caution-item">
+          <h3 class="caution-title">계획부터 세우기 (Plan 모드)</h3>
+          <p class="caution-desc">"코드는 고치지 말고 계획만 세워줘. 바꿀 파일과 단계만 짧게." 계획은 몇 줄이지만 코드는 수백 줄이므로 방향 오류 비용을 크게 줄입니다. (<code>/permissions</code> 또는 Shift+Tab)</p>
+        </div>
+        <div class="caution-item">
+          <h3 class="caution-title">검토만 먼저 시키기</h3>
+          <p class="caution-desc">"고치지 말고 문제만 찾아서 목록으로 알려줘" → 목록을 받은 뒤 "1번과 3번만 고쳐줘"처럼 필요한 수정만 골라 진행합니다. 반드시 파일·기능 범위를 지정하세요.</p>
+        </div>
+        <div class="caution-item">
+          <h3 class="caution-title">계획 파일 저장·갱신</h3>
+          <p class="caution-desc">기능별 계획을 <code>docs/작업계획_기능명.md</code>에 체크박스로 저장하고, 단계가 끝날 때만 갱신 후 <code>/clear</code>로 대화를 끊어 이어갑니다.</p>
+        </div>
+        <div class="caution-item">
+          <h3 class="caution-title">바로 적용할 습관</h3>
+          <p class="caution-desc">CLAUDE.md에는 현재 상태와 다음 할 일만 유지하고, <code>screenshots/</code> 같은 큰 폴더는 필요할 때만 읽도록 지정하며, 담당자 피드백은 목록으로 한 번에 전달합니다.</p>
+        </div>
+      </div>
+
+      <h3 class="sub-heading">작업 크기별 추천 흐름</h3>
+      <div class="comparison-table-wrap report-table-gap">
+        <table class="data-table">
+          <thead>
+            <tr><th>작업 크기</th><th>추천 흐름</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>작은 수정</strong> (문구, 색, 순서)</td><td>바로 요청 → 간단히 확인</td></tr>
+            <tr><td><strong>중간 기능</strong> (검색 칸, 필터 추가)</td><td>짧은 계획 확인 → 개발 → 확인</td></tr>
+            <tr><td><strong>큰 기능</strong> (학생별 상담 대장, 알림)</td><td>검토 → 계획 파일 저장 → 단계별 개발 → 단계마다 파일 갱신·<code>/clear</code></td></tr>
+            <tr><td><strong>원인 모를 오류</strong></td><td>고치지 말고 원인만 찾기 → 고를 수정만 진행</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="info-note">
+        <strong>한 줄 요약:</strong> 짧은 대화(<code>/clear</code>) + 구체적인 요청(파일·위치 지정) + 가벼운 확인으로 한 번의 작업을 줄이고, 큰 작업에만 계획·검토·계획 파일을 적용하는 것이 가장 효과적입니다.
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

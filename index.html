@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CLAUDE MASTER 과정 | 실무 업무자동화 강의 교안</title>
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+  <meta name="description" content="학생상담·진로지원센터, 취업지원센터, 스타트업센터, 현장실습지원센터 및 대학일자리플러스센터 교직원을 위한 CLAUDE MASTER 실무 과정 인터랙티브 교안입니다.">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+KR:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">본문으로 바로가기</a>
+
+  <!-- 상단 고정 헤더 -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="12" y1="2.5" x2="12" y2="21.5"></line>
+            <line x1="2.5" y1="12" x2="21.5" y2="12"></line>
+            <line x1="5.3" y1="5.3" x2="18.7" y2="18.7"></line>
+            <line x1="18.7" y1="5.3" x2="5.3" y2="18.7"></line>
+          </svg>
+        </span>
+        <span class="brand-name">CLAUDE MASTER 과정</span>
+      </div>
+
+      <nav class="header-tabs" role="tablist" aria-label="과정 선택">
+        <button
+          type="button"
+          class="tab-btn is-active"
+          role="tab"
+          id="tab-claude-ai"
+          aria-selected="true"
+          aria-controls="panel-claude-ai"
+          data-tab="claude-ai"
+        >
+          Claude.AI 과정
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-claude-desktop"
+          aria-selected="false"
+          aria-controls="panel-claude-desktop"
+          data-tab="claude-desktop"
+        >
+          Claude Desktop App 과정
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-claude-cli"
+          aria-selected="false"
+          aria-disabled="true"
+          aria-controls="panel-claude-cli"
+          data-tab="claude-cli"
+          title="준비 중인 과정입니다"
+          disabled
+        >
+          ClaudeCode CLI 과정
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="화면 테마 전환">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span class="theme-label">다크 모드</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 히어로 헤더 -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-main">
+        <h1 class="hero-title">CLAUDE MASTER 실무 과정</h1>
+        <p class="hero-lead">
+          <strong>학생상담·진로지원센터, 취업지원센터, 스타트업센터, 현장실습지원센터</strong> 및 <strong>대학일자리플러스센터</strong> 교직원을 위한 AI 업무자동화 현장 실습 교안입니다.
+          재학생·2년 이내 졸업생·지역청년 대상 원스톱 진로·취업 지원과 상담·행정·사업보고서 업무에 바로 적용할 수 있도록 구성했습니다.
+        </p>
+      </div>
+
+      <aside class="hero-roadmap" aria-label="전체 과정 로드맵">
+        <h2 class="roadmap-heading">전체 과정 로드맵</h2>
+        <ol class="roadmap-list">
+          <li>
+            <button type="button" class="roadmap-item" data-jump-tab="claude-ai">
+              <span class="roadmap-step">01</span>
+              <span class="roadmap-body">
+                <strong class="roadmap-title">Claude.AI 과정</strong>
+                <span class="roadmap-desc">AI 생태계·Claude 3종 이해, 프롬프트 4+2 공식, 활용 주의사항</span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="roadmap-item" data-jump-tab="claude-desktop">
+              <span class="roadmap-step">02</span>
+              <span class="roadmap-body">
+                <strong class="roadmap-title">Claude Desktop App 과정</strong>
+                <span class="roadmap-desc">스킬·MarkItDown 설정, 업무자동화 과제 발굴, 학생 상담일지 자동 작성 Agent</span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <div class="roadmap-item is-disabled" aria-disabled="true">
+              <span class="roadmap-step">03</span>
+              <span class="roadmap-body">
+                <strong class="roadmap-title">ClaudeCode CLI 과정 <span class="roadmap-badge">준비 중</span></strong>
+                <span class="roadmap-desc">터미널 기반 폴더 단위 문서 일괄 처리 및 에이전트 심화</span>
+              </span>
+            </div>
+          </li>
+        </ol>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 메인 워크북 레이아웃 -->
+  <main id="main-content" class="workbook-shell">
+    <!-- 좌측 고정 목차 및 주의사항 -->
+    <aside class="sidebar" aria-label="현재 과정 목차">
+      <div class="sidebar-sticky">
+        <h2 class="sidebar-heading">현재 과정 목차</h2>
+        <nav id="tocNav" class="toc-nav" aria-label="섹션 이동"></nav>
+
+        <div class="notice-box" role="note">
+          <h3 class="notice-title">실습 데이터 보안 원칙</h3>
+          <p class="notice-text">
+            재학생·졸업생·지역청년의 실명, 학번, 연락처 및 민감 상담 기록(성격·대인관계·가족관계 등) 원본은 절대 입력하지 마세요.
+            실습 시에는 반드시 가명 처리된 데이터나 교육용 샘플 데이터를 사용합니다.
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 우측 탭 콘텐츠 영역 -->
+    <div class="content-area">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: Claude.AI 과정                                     -->
+      <!-- ========================================================= -->
+      <section
+        id="panel-claude-ai"
+        class="tab-panel is-active"
+        role="tabpanel"
+        aria-labelledby="tab-claude-ai"
+        data-panel="claude-ai"
+      >
+        <header class="panel-header">
+          <h2 class="panel-title">Claude.AI 과정</h2>
+          <p class="panel-subtitle">LLM 서비스 사용의 핵심 내용과 실무 프롬프트 설계 원리</p>
+        </header>
+
+        <!-- 1. 생성형AI 시장의 맥락 -->
+        <article class="lesson-section" id="ai-market">
+          <h3 class="section-heading">1. 생성형 AI 시장의 맥락</h3>
+          <p class="section-intro">
+            단일 도구의 기능만 익히기 전에 한국 AI 생태계와 주요 LLM 3종(ChatGPT, Claude, Gemini)의 위치와 강점을 파악해야 업무 목적에 맞는 도구를 정확히 선택할 수 있습니다.
+          </p>
+
+          <div class="figure-stack">
+            <figure class="media-figure">
+              <button
+                type="button"
+                class="image-trigger"
+                data-lightbox-src="images/notion_한국_AI_생태계_한눈에_보기.png"
+                data-lightbox-caption="한국 AI 생태계 한눈에 보기 — 국내외 주요 AI 서비스 지형과 활용 영역"
+                aria-label="한국 AI 생태계 한눈에 보기 이미지 확대"
+              >
+                <img
+                  src="images/notion_한국_AI_생태계_한눈에_보기.png"
+                  alt="한국 AI 생태계 한눈에 보기 인포그래픽"
+                  loading="lazy"
+                >
+                <span class="zoom-hint">클릭하여 확대</span>
+              </button>
+              <figcaption>한국 AI 생태계 한눈에 보기</figcaption>
+            </figure>
+
+            <figure class="media-figure">
+              <button
+                type="button"
+                class="image-trigger"
+                data-lightbox-src="images/notion_LLM_3종_비교_인포그래픽.png"
+                data-lightbox-caption="주요 LLM 3종 비교 — ChatGPT, Claude, Gemini의 핵심 특성과 실무 적합도"
+                aria-label="LLM 3종 비교 인포그래픽 이미지 확대"
+              >
+                <img
+                  src="images/notion_LLM_3종_비교_인포그래픽.png"
+                  alt="LLM 3종 비교 인포그래픽"
+                  loading="lazy"
+                >
+                <span class="zoom-hint">클릭하여 확대</span>
+              </button>
+              <figcaption>주요 LLM 3종 비교 인포그래픽</figcaption>
+            </figure>
+          </div>
+        </article>
+
+        <!-- 2. 클로드 서비스 종류 및 특징 -->
+        <article class="lesson-section" id="claude-services">
+          <h3 class="section-heading">2. 클로드 서비스 종류 및 특징</h3>
+          <p class="section-intro">
+            Claude는 웹 브라우저에서 사용하는 <strong>Claude.AI</strong>, 내 PC 파일과 로컬 도구를 연결하는 <strong>Claude Desktop App</strong>, 터미널에서 프로젝트 전체를 직접 다루는 <strong>Claude Code CLI</strong>로 확장됩니다.
+          </p>
+
+          <figure class="media-figure">
+            <button
+              type="button"
+              class="image-trigger"
+              data-lightbox-src="images/claude_trio_infographic.jpg"
+              data-lightbox-caption="Claude 서비스 3종(Web, Desktop App, Code CLI) 구조와 역할 비교"
+              aria-label="클로드 서비스 종류 및 특징 인포그래픽 확대"
+            >
+              <img
+                src="images/claude_trio_infographic.jpg"
+                alt="클로드 서비스 종류 및 특징 인포그래픽"
+                loading="lazy"
+              >
+              <span class="zoom-hint">클릭하여 확대</span>
+            </button>
+            <figcaption>Claude 서비스 3종 구성 및 특징 비교</figcaption>
+          </figure>
+
+          <div class="comparison-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>구분</th>
+                  <th>주요 실행 환경</th>
+                  <th>핵심 강점</th>
+                  <th>추천 실무 적용</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Claude.AI</strong></td>
+                  <td>웹 브라우저</td>
+                  <td>별도 설치 없이 즉시 대화, 프로젝트 지식 관리, 아티팩트 미리보기</td>
+                  <td>비교과·특강 기획 초안, 상담 요약 프롬프트, 프로그램 홍보 문구 설계</td>
+                </tr>
+                <tr>
+                  <td><strong>Claude Desktop App</strong></td>
+                  <td>Windows / macOS 앱</td>
+                  <td>Skills 확장, 로컬 파일 처리, 바이브코딩 기반 문서·대시보드 제작</td>
+                  <td>대학일자리플러스센터 사업보고서 작성·수정, 지침 PDF 변환, 학생 상담일지 대시보드 구현</td>
+                </tr>
+                <tr>
+                  <td><strong>ClaudeCode CLI</strong></td>
+                  <td>터미널 (PowerShell 등)</td>
+                  <td>폴더 단위 다중 파일 읽기·수정, 스크립트 실행 및 자동화 파이프라인</td>
+                  <td>다수 상담·프로그램 문서 일괄 처리, 반복 행정 업무 자동화 에이전트 구축</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- 3. 프롬프트 공식 4+2 -->
+        <article class="lesson-section" id="prompt-formula">
+          <h3 class="section-heading">3. 프롬프트 공식 4+2</h3>
+          <p class="section-intro">
+            원하는 결과물을 일관된 품질로 얻기 위해서는 질문의 항목과 순서를 구조화해야 합니다.
+            아래 4+2 공식을 기준으로 역할 설정과 콘텐츠 제작 템플릿을 직접 완성해 봅니다.
+          </p>
+
+          <figure class="media-figure">
+            <button
+              type="button"
+              class="image-trigger"
+              data-lightbox-src="images/claude_prompt_formula_infographic.jpg"
+              data-lightbox-caption="Claude 프롬프트 공식 4+2 — 필수 4요소와 품질을 높이는 추가 2요소"
+              aria-label="프롬프트 공식 4+2 인포그래픽 확대"
+            >
+              <img
+                src="images/claude_prompt_formula_infographic.jpg"
+                alt="프롬프트 공식 4+2 인포그래픽"
+                loading="lazy"
+              >
+              <span class="zoom-hint">클릭하여 확대</span>
+            </button>
+            <figcaption>Claude 프롬프트 공식 4+2 구조</figcaption>
+          </figure>
+
+          <!-- 프롬프트 공식 4+2 역할 추천 받기 링크 -->
+          <div class="report-launch-card">
+            <div class="report-launch-body">
+              <h4 class="report-launch-title">프롬프트 역할 추천 받기</h4>
+              <p class="report-launch-desc">
+                담당 업무와 상황에 맞는 최적의 AI 역할(페르소나)을 추천받는 실제 대화 예시를 새 탭에서 확인하실 수 있습니다.
+              </p>
+            </div>
+            <a
+              href="https://chatgpt.com/share/6af2a51a-ad40-83e8-9df4-207f34865f29"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-coral"
+            >
+              <span>역할 추천 받기</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17L17 7"></path>
+                <path d="M7 7h10v10"></path>
+              </svg>
+            </a>
+          </div>
+
+          <!-- 사례 1: 대학일자리플러스센터 사업 운영 및 프로그램 기획 -->
+          <div class="sub-block" id="prompt-compare-center">
+            <h4 class="sub-heading">사례 1. 대학일자리플러스센터 사업 성과 및 프로그램 기획</h4>
+            <p class="sub-desc">
+              재학생·2년 이내 졸업생·지역청년 대상 원스톱 진로·취업 지원 실적을 정리하고 하반기 프로그램 운영 개선안을 작성할 때의 프롬프트 비교입니다.
+            </p>
+
+            <div class="prompt-compare">
+              <div class="prompt-before">
+                <div class="prompt-tag prompt-tag-basic">일반적인 프롬프트</div>
+                <p class="prompt-basic-text">"상반기 대학일자리플러스센터 프로그램 참여 자료 보고 성과 요약이랑 개선안 좀 써줘."</p>
+                <p class="prompt-critique">센터 역할·대상 구분(재학생/졸업생/지역청년)·출력 형식·금지 조건이 빠져 있어 추상적인 문장만 생성됩니다.</p>
+              </div>
+
+              <div class="code-panel">
+                <div class="code-panel-header">
+                  <span class="code-label">개선된 프롬프트 (4+2 공식 적용)</span>
+                  <button type="button" class="copy-btn" data-copy-target="prompt-improved-center">복사</button>
+                </div>
+                <pre id="prompt-improved-center"><code>[역할]
+당신은 대학일자리플러스센터 사업 운영과 성과 평가를 10년 이상 담당한 진로·취업 행정 전문가입니다.
+
+[맥락 및 독자]
+- 상황: 상반기 운영 프로그램(맞춤형 진로·취업지원, 연어프로그램, 강소기업 CEO특강, 기업탐방, 공공기관·해외취업지원, 취업동아리) 실적을 바탕으로 내부 성과보고서 작성 중
+- 독자: 대학 본부 보직자 및 유관센터(학생상담·진로지원, 취업지원, 스타트업, 현장실습지원) 담당자
+
+[과업]
+아래 제공되는 참여 인원 및 만족도 데이터를 바탕으로 상반기 성과 요약과 하반기 운영 개선안을 작성해 주세요.
+
+[출력 형식]
+1. 핵심 성과 요약 (3줄 이내)
+2. 대상별(재학생 저학년/고학년, 2년 이내 졸업생, 지역청년) 참여 현황 비교표
+3. 참여율이 낮은 프로그램의 원인 진단 및 하반기 연계 개선안 3가지 (입사지원서 클리닉·모의면접·고용정책연계 포함)
+
+[제약 조건]
+- 제공된 데이터에 없는 인원 수나 만족도 수치는 절대 추정하지 말고 '[데이터 확인 필요]'로 표기할 것
+- 과장된 표현 대신 객관적 수치와 사실 중심의 보고서 문체로 작성할 것
+
+[참고 데이터]
+(여기에 가명·집계된 상반기 프로그램 참여 실적 붙여넣기)</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- 사례 2: 학생상담·진로지원센터 상담일지 정리 및 프로그램 연계 -->
+          <div class="sub-block" id="prompt-compare-counsel">
+            <h4 class="sub-heading">사례 2. 학생상담·진로지원센터 상담일지 정리 및 원스톱 연계</h4>
+            <p class="sub-desc">
+              학생 상담 메모를 6대 상담분야(성격·대인관계·학업·진로·학교적응·가족관계) 기준으로 구조화하고 대학일자리플러스센터 프로그램과 연계할 때의 비교입니다.
+            </p>
+
+            <div class="prompt-compare">
+              <div class="prompt-before">
+                <div class="prompt-tag prompt-tag-basic">일반적인 프롬프트</div>
+                <p class="prompt-basic-text">"학생 상담한 메모인데 깔끔하게 상담일지로 정리해 주고 추천 프로그램도 알려줘."</p>
+                <p class="prompt-critique">상담분야 분류 기준과 후속 조치 형식이 없어 담당자마다 일지 품질이 달라지고 원스톱 연계가 누락됩니다.</p>
+              </div>
+
+              <div class="code-panel">
+                <div class="code-panel-header">
+                  <span class="code-label">개선된 프롬프트 (4+2 공식 적용)</span>
+                  <button type="button" class="copy-btn" data-copy-target="prompt-improved-counsel">복사</button>
+                </div>
+                <pre id="prompt-improved-counsel"><code>[역할]
+당신은 학생상담·진로지원센터에서 대학생의 자아정체감 형성과 진로·심리 상담을 10년 이상 담당한 전문 상담 교직원입니다.
+
+[맥락 및 독자]
+- 상황: 재학생 1:1 상담 직후, 센터 표준 상담일지를 작성하고 필요 시 대학일자리플러스센터 프로그램과 연계하는 단계
+- 독자: 후속 상담을 이어받을 상담 담당자 및 유관센터 연계 부서 담당자
+
+[과업]
+아래 가명 처리된 상담 메모를 분석해 표준 상담일지 양식으로 구조화하고, 맞춤형 후속 연계 방안을 도출해 주세요.
+
+[출력 형식]
+1. 상담분야 분류 (성격문제 / 대인관계문제 / 학업문제 / 진로문제 / 학교적응 / 가족관계 중 선택)
+2. 학생 현황 및 핵심 이슈 요약 (개조식 3~4항목)
+3. 담당자 후속 Action Item 및 차기 상담 확인 사항 (표 형식)
+4. 대학일자리플러스센터·유관센터 연계 추천 2건 (진로검사, 집단상담, 입사지원서 클리닉, 모의면접, 취업동아리, 현장실습 등)
+
+[제약 조건]
+- 메모에 없는 학생의 심리 상태나 가정 배경을 임의로 단정하지 말 것
+- 개인정보 보호를 위해 실명·학번은 제외하고 가명 코드(예: S-001)만 사용할 것
+
+[상담 메모]
+(여기에 가명 처리된 상담 메모 붙여넣기)</code></pre>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. LLM 서비스 활용 시 주의할 점 -->
+        <article class="lesson-section" id="llm-cautions">
+          <h3 class="section-heading">4. LLM 서비스 활용 시 주의할 점</h3>
+          <p class="section-intro">
+            생성형 AI는 상담 행정과 프로그램 기획 속도를 크게 높여주지만, 보안·정확성·책임 기준을 지키지 않으면 개인정보 유출이나 행정 오류로 이어질 수 있습니다.
+            학생상담·진로지원센터 및 대학일자리플러스센터 실무 현장에서 반드시 지켜야 할 4가지 핵심 원칙입니다.
+          </p>
+
+          <div class="caution-grid">
+            <div class="caution-item">
+              <h4 class="caution-title">1. 학생·청년 개인정보 및 민감 상담 기록 입력 금지</h4>
+              <p class="caution-desc">
+                재학생·2년 이내 졸업생·지역청년의 실명, 학번, 연락처와 성격·대인관계·가족관계 등 민감 상담 원본은 그대로 입력하지 않습니다.
+                반드시 가명 코드(<code>S-001</code>)로 비식별화한 데이터만 사용하고, 서비스 설정에서 대화 내용의 모델 학습 활용 옵션을 비활성화합니다.
+              </p>
+            </div>
+
+            <div class="caution-item">
+              <h4 class="caution-title">2. 환각(Hallucination) 및 사업 지침·통계 교차 검증</h4>
+              <p class="caution-desc">
+                LLM은 존재하지 않는 고용정책 기준, 대학일자리플러스센터 사업 운영 지침, 교내 학칙이나 참여 통계를 그럴듯하게 생성할 수 있습니다.
+                프로그램 참여 인원, 예산 집행 합계, 지원 자격 등 핵심 팩트와 수치는 반드시 원문 지침과 원본 엑셀에서 대조 검수합니다.
+              </p>
+            </div>
+
+            <div class="caution-item">
+              <h4 class="caution-title">3. 저작권 확인 및 최종 행정 책임 원칙</h4>
+              <p class="caution-desc">
+                AI가 작성한 특강 홍보 문구, 비교과 안내문, 사업보고서 초안이 타인의 저작물이나 기관 표현 기준을 위반하지 않는지 검토해야 합니다.
+                외부 제출 보고서와 학생 대상 공지문의 최종 확인 및 발송 책임은 항상 담당 교직원에게 있습니다.
+              </p>
+            </div>
+
+            <div class="caution-item">
+              <h4 class="caution-title">4. 상담 건별·사업별 대화 세션 분리</h4>
+              <p class="caution-desc">
+                서로 다른 학생의 상담 메모나 여러 센터(상담·취업·스타트업·현장실습)의 사업 자료를 하나의 대화창에 이어서 입력하면 이전 맥락이 섞여 오답이 발생합니다.
+                상담 대상이나 프로그램이 바뀔 때마다 새 대화를 열어 맥락 오염을 방지하고, 반복 양식은 템플릿으로 분리해 관리합니다.
+              </p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: Claude Desktop App 과정                             -->
+      <!-- ========================================================= -->
+      <section
+        id="panel-claude-desktop"
+        class="tab-panel"
+        role="tabpanel"
+        aria-labelledby="tab-claude-desktop"
+        data-panel="claude-desktop"
+        hidden
+      >
+        <header class="panel-header">
+          <h2 class="panel-title">Claude Desktop App 과정</h2>
+          <p class="panel-subtitle">데스크톱 환경 구축, 오픈소스 스킬 확장, 바이브코딩 기반 업무자동화</p>
+        </header>
+
+        <!-- 1. Claude Desktop App 설치 및 기본 사용법 -->
+        <article class="lesson-section" id="desktop-setup">
+          <h3 class="section-heading">1. Claude Desktop App 설치 및 기본 사용법</h3>
+          <p class="section-intro">
+            Claude Desktop App은 웹 버전과 달리 내 PC의 폴더와 직접 연동되며, 업무 목적에 따라 <strong>Chat 탭</strong>과 <strong>Code 탭</strong>을 구분해 사용합니다.
+          </p>
+
+          <ol class="step-list">
+            <li>
+              <strong>공식 설치 파일 다운로드</strong>
+              <p>Claude 공식 다운로드 페이지(<a href="https://claude.ai/download" target="_blank" rel="noopener noreferrer">claude.ai/download</a>)에서 Windows 또는 macOS용 설치 파일을 받아 설치하고 계정으로 로그인합니다.</p>
+            </li>
+            <li>
+              <strong>Chat 탭과 Code 탭의 역할 구분</strong>
+              <figure class="media-figure step-figure">
+                <button
+                  type="button"
+                  class="image-trigger"
+                  data-lightbox-src="images/claude_desktop_app.png"
+                  data-lightbox-caption="Claude Desktop App 화면 구성 — Chat 탭과 Code 탭 구분"
+                  aria-label="Claude Desktop App 화면 구성 이미지 확대"
+                >
+                  <img
+                    src="images/claude_desktop_app.png"
+                    alt="Claude Desktop App Chat 탭과 Code 탭 화면 구성"
+                    loading="lazy"
+                  >
+                  <span class="zoom-hint">클릭하여 확대</span>
+                </button>
+                <figcaption>Claude Desktop App 화면 구성</figcaption>
+              </figure>
+              <p><strong>Chat 탭</strong>은 일반 문서 대화, 업로드된 스킬(ZIP) 활용, MCP 서버 연결에 사용합니다. <strong>Code 탭</strong>은 작업 폴더를 지정해 파일을 직접 읽고 생성·수정하며 PowerShell 명령을 실행하는 바이브코딩 환경입니다.</p>
+            </li>
+            <li>
+              <strong>작업 폴더 지정 및 권한 확인</strong>
+              <p>실습 전용 작업 폴더를 하나 생성한 뒤 Code 탭에서 해당 폴더를 열어 작업을 시작합니다. 파일 수정이나 명령 실행 전 표시되는 승인 창을 확인하는 습관을 들입니다.</p>
+            </li>
+          </ol>
+        </article>
+
+        <!-- 2. 스킬 및 오픈소스 설치 -->
+        <article class="lesson-section" id="desktop-skills">
+          <h3 class="section-heading">2. 작업의 효율성을 높이는 스킬 및 플러그인 설정</h3>
+          <p class="section-intro">
+            반복적인 문서 제작(Word, PDF, PPT, Excel)과 문서 포맷 변환을 자동화하기 위해 공식 스킬 저장소와 Microsoft MarkItDown을 설정합니다.
+          </p>
+
+          <div class="sub-block" id="anthropic-skills">
+            <h4 class="sub-heading">2-1. anthropics/skills — document-skills, example-skills 설치</h4>
+            <p class="sub-desc">
+              저장소: <a href="https://github.com/anthropics/skills" target="_blank" rel="noopener noreferrer">github.com/anthropics/skills</a>
+              — <code>docx</code>, <code>pdf</code>, <code>pptx</code>, <code>xlsx</code> 등 문서 스킬과 디자인·개발 예제 스킬(<code>Frontend-design</code> 등)을 전역으로 설치합니다.
+            </p>
+
+            <div class="code-panel">
+              <div class="code-panel-header">
+                <span class="code-label">방법. Code 탭 플러그인 방식 설치 (권장)</span>
+                <button type="button" class="copy-btn" data-copy-target="cmd-anthropic-plugin">복사</button>
+              </div>
+              <pre id="cmd-anthropic-plugin"><code>claude plugin marketplace add anthropics/skills
+claude plugin install document-skills@anthropic-agent-skills --scope user
+claude plugin install example-skills@anthropic-agent-skills --scope user</code></pre>
+            </div>
+
+            <div class="info-note">
+              <strong>Chat 탭에서 스킬을 사용하려면:</strong> 전역 폴더(<code>%USERPROFILE%\.claude\skills</code>)는 Code 탭 전용입니다.
+              Chat 탭에서는 각 스킬 폴더(내부에 <code>SKILL.md</code> 포함)를 ZIP으로 압축한 뒤, <strong>설정 &gt; Capabilities(기능) &gt; Skills &gt; 스킬 업로드</strong>에서 등록해 활성화합니다.
+            </div>
+
+            <h5 class="prompt-group-title">Code 탭에서 자연어 요청해보기 실습</h5>
+
+            <div class="code-panel code-panel--prompt">
+              <div class="code-panel-header">
+                <span class="code-label">실습 프롬프트</span>
+                <button type="button" class="copy-btn" data-copy-target="prompt-skill-check">복사</button>
+              </div>
+              <pre id="prompt-skill-check"><code>다음 링크의 스킬을 현재 PC의 전역으로 설정되어 있는지 확인해줘.
+
+https://github.com/anthropics/skills</code></pre>
+            </div>
+          </div>
+
+          <div class="sub-block" id="microsoft-markitdown">
+            <h4 class="sub-heading">2-2. microsoft/markitdown — PDF 파일을 Markdown(.md)으로 변환</h4>
+            <p class="sub-desc">
+              저장소: <a href="https://github.com/microsoft/markitdown" target="_blank" rel="noopener noreferrer">github.com/microsoft/markitdown</a>
+              — 사업공고 PDF, 규정집, 회의록 등을 AI가 가장 정확하게 읽는 Markdown 형식으로 변환합니다.
+            </p>
+
+            <div class="code-panel">
+              <div class="code-panel-header">
+                <span class="code-label">MarkItDown 설치 및 단일·일괄 변환 예시 (Windows PowerShell)</span>
+                <button type="button" class="copy-btn" data-copy-target="cmd-markitdown">복사</button>
+              </div>
+              <pre id="cmd-markitdown"><code># 1. 문서 형식 지원 포함 설치 (PATH 미등록 환경 대응: python -m pip)
+python -m pip install "markitdown[pdf,docx,pptx,xlsx]"
+
+# 2. PDF 파일 1개를 .md 파일로 변환
+python -m markitdown "대학일자리플러스센터_사업운영지침.pdf" -o "대학일자리플러스센터_사업운영지침.md"
+
+# 3. 현재 폴더 내 모든 PDF를 한 번에 .md로 변환
+Get-ChildItem -Filter "*.pdf" | ForEach-Object {
+  python -m markitdown $_.FullName -o "$($_.BaseName).md"
+}</code></pre>
+            </div>
+
+            <h5 class="prompt-group-title">Code 탭에서 자연어 요청해보기 실습</h5>
+
+            <div class="code-panel code-panel--prompt">
+              <div class="code-panel-header">
+                <span class="code-label">실습 프롬프트</span>
+                <button type="button" class="copy-btn" data-copy-target="prompt-markitdown-global">복사</button>
+              </div>
+              <pre id="prompt-markitdown-global"><code>다음 링크의 스킬도 전역으로 설치해줘.
+
+https://github.com/microsoft/markitdown</code></pre>
+            </div>
+
+            <h5 class="prompt-group-title">Code 탭에서 스킬 사용해보기</h5>
+
+            <div class="code-panel code-panel--prompt">
+              <div class="code-panel-header">
+                <span class="code-label">실습 프롬프트</span>
+                <button type="button" class="copy-btn" data-copy-target="prompt-markitdown-step">복사</button>
+              </div>
+              <pre id="prompt-markitdown-step"><code>https://github.com/microsoft/markitdown 내용을 설치하여 .md파일로 변환하려면?</code></pre>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. 바이브코딩으로 업무자동화 작업 수행하기 -->
+        <article class="lesson-section" id="vibe-automation">
+          <h3 class="section-heading">3. 바이브코딩으로 업무자동화 작업 수행하기</h3>
+          <p class="section-intro">
+            코드를 직접 암기해 작성하는 대신, 업무의 흐름과 검수 기준을 자연어로 명확히 정의해 Claude Desktop App(Code 탭)이 실제 작동하는 문서와 웹 도구를 제작하도록 지시합니다.
+          </p>
+
+          <!-- 3-1. 업무자동화 작업 찾기 -->
+          <div class="sub-block" id="find-automation">
+            <h4 class="sub-heading">3-1. 업무자동화 작업 찾기</h4>
+            <p class="sub-desc">
+              반복 빈도가 높고 입력과 출력 형식이 정해져 있는 업무부터 자동화합니다. 아래 AI 업무자동화 플래너를 활용해 담당 업무에서 자동화 과제를 발굴하고 개발 지시문을 만들어 보세요.
+            </p>
+
+            <!-- 외부 실습 도구: AI 업무자동화 플래너 -->
+            <div class="planner-card">
+              <div class="planner-header">
+                <div class="planner-heading-group">
+                  <h5 class="planner-title">AI 업무자동화 플래너</h5>
+                  <p class="planner-lead">
+                    <strong>내가 하는 업무에서 자동화 과제를 찾고, Claude Code Desktop에 넣을 개발 지시문을 만드는 실습 도구입니다.</strong>
+                    예를 들어 학생 상담 업무를 입력하면, 상담일지 초안 자동화 같은 추천 과제를 검토하고 2시간 안에 구현할 범위를 정할 수 있습니다.
+                  </p>
+                </div>
+                <a
+                  href="https://ai-work-automation-planner-kr.cosmichyacinth257.chatgpt.site"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-coral"
+                >
+                  <span>AI 업무자동화 플래너 열기</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17L17 7"></path>
+                    <path d="M7 7h10v10"></path>
+                  </svg>
+                </a>
+              </div>
+
+              <div class="comparison-table-wrap planner-table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>과정</th>
+                      <th>활용 방법</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>간편 실습 · 4단계</strong></td>
+                      <td>내 업무를 입력하고 자동화할 업무를 선택합니다. 추천 과제 최대 3개 중 하나를 고른 뒤, 구현 범위와 준비 자료를 검토·수정해 개발 지시문을 완성합니다.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>상세 진단 · 8단계</strong></td>
+                      <td>업무 환경을 진단하고 후보별 점수와 선정 근거를 비교합니다. 선택한 과제의 MVP 명세서와 개발 지시문을 작성합니다.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <p class="planner-output-note">
+                <strong>실습 결과물</strong>은 Claude Code용 <strong>개발 프롬프트</strong>, 구현 범위와 완료 기준을 담은 <strong>프로젝트 개발 명세서</strong>, 업무 진단과 과제 선정 과정을 담은 <strong>전체 진단 결과</strong>입니다. 세 가지 모두 Markdown 파일로 저장할 수 있습니다.
+              </p>
+            </div>
+          </div>
+
+          <!-- 3-2. 학생 상담일지 자동 작성 Agent 구현 -->
+          <div class="sub-block" id="counseling-agent-spec">
+            <h4 class="sub-heading">3-2. 학생 상담일지 자동 작성 Agent 구현 (Claude Code Desktop 개발 지시문 예시)</h4>
+            <p class="sub-desc">
+              가상 학생 상담 메모 5건을 불러와 상담 유형 분류, 핵심 내용 요약, 필수 항목 누락 점검을 거쳐 개별 Word 파일로 자동 저장하는 실습입니다.
+              아래 개발 지시문을 복사해 Claude Desktop App의 <strong>Code 탭</strong>에 그대로 붙여넣으면, 비개발자도 2시간 안에 작업 계획 수립부터 최소 기능 구현·테스트까지 단계별로 완성할 수 있습니다.
+            </p>
+
+            <div class="code-panel">
+              <div class="code-panel-header">
+                <span class="code-label">Claude Code Desktop 개발 지시문 (학생 상담일지 자동 작성 Agent)</span>
+                <button type="button" class="copy-btn" data-copy-target="prompt-counseling-agent">복사</button>
+              </div>
+              <pre id="prompt-counseling-agent" class="code-pre--spec"><code># Claude Code Desktop 개발 지시문
+
+## 목표
+학생 상담일지 자동 작성 Agent을 구현해 주세요. 상담 메모를 입력하면 정해진 양식에 맞춰 상담일지를 작성하고 주요 상담 내용과 후속 조치 사항을 정리하는 도구를 만듭니다.
+
+## 실습 범위
+상담 메모 입력, 상담 유형 분류, 핵심 내용 요약, 상담일지 자동 작성, 필수 항목 누락 확인 기능을 구현합니다. 결과물은 Word 파일로 저장하고 최종 내용은 담당자가 직접 검토합니다.
+
+## 준비 자료
+가상 학생 상담 메모 5건, 상담일지 양식 1개, 상담 유형 분류 기준표 1개
+
+## 처리 순서
+1. 가상 상담 메모와 상담일지 양식을 불러옵니다.
+2. 상담 내용을 분석하여 상담 유형과 핵심 내용을 정리합니다.
+3. 상담일지 양식에 맞춰 내용을 작성합니다.
+4. 필수 항목의 누락 여부를 확인하고 Word 파일로 저장합니다.
+
+## 결과물
+상담일지 자동 작성 Agent, 개별 상담일지 Word 파일 5개
+
+## 완료 확인
+가상 상담 메모 5건이 지정된 양식으로 변환되고, 필수 항목이 누락된 경우 확인 필요 메시지가 표시되면 완료입니다.
+
+## 개발 방법
+- 비개발자가 2시간 안에 실행해 볼 수 있도록, 먼저 짧은 작업 계획을 제시한 뒤 최소 기능을 구현해 주세요.
+- Claude Code Desktop 기준으로 파일 구성과 실행 방법을 한국어로 안내하고, 명세가 불분명하면 구현 전에 질문해 주세요.
+- 가상 샘플만 사용해 주세요. 실제 학생 자료나 비밀키를 저장하지 말고, 외부 발송·운영 데이터 변경·유료 API 호출은 실습 범위에서 제외해 주세요.
+- 샘플로 정상 동작과 입력 누락 사례를 각각 확인하고 결과를 알려 주세요.</code></pre>
+            </div>
+
+            <!-- 실제 구현 결과 보고서 팝업 열기 -->
+            <div class="report-launch-card">
+              <div class="report-launch-body">
+                <h5 class="report-launch-title">상담일지 자동 작성 Agent 작업 보고서 (구현 과정 및 결과 화면)</h5>
+                <p class="report-launch-desc">
+                  위 개발 지시문으로 실제 Agent 본체 구현부터 로컬 웹 대시보드 3차 확장까지 진행한 전체 작업 순서, 대화 기록, 19장의 결과 화면 캡처와 추가 개선 제안을 팝업창에서 자세히 확인할 수 있습니다.
+                </p>
+              </div>
+              <button
+                type="button"
+                class="btn-coral"
+                data-report-modal-src="agent-report.html"
+                data-report-modal-title="상담일지 자동 작성 Agent 작업 보고"
+              >
+                <span>작업 순서 팝업으로 보기</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3-3. 바이브코딩 실무 운영 가이드 -->
+          <div class="sub-block" id="vibe-ops-guide">
+            <h4 class="sub-heading">3-3. 바이브코딩 실무 운영 가이드 (용어 · 요청/명령어 · 토큰 절약)</h4>
+            <p class="sub-desc">
+              상담일지 Agent와 대시보드를 실제로 수정·운영하면서 자주 마주치는 소통 용어, 되돌리기·<code>/명령어</code>, 토큰 절약 전략을 3가지 실무 치트시트로 정리했습니다. 각 카드를 눌러 전체 가이드를 팝업 모달로 확인하세요.
+            </p>
+
+            <div class="guide-card-grid">
+              <div class="guide-modal-card">
+                <span class="ipov-code">Guide 01</span>
+                <h5 class="guide-card-title">대시보드 작업 용어·요청 틀</h5>
+                <ul class="guide-card-points">
+                  <li>화면·데이터·동작·실행·검증 핵심 용어 사전</li>
+                  <li>기능 추가·모양 수정·상태 규칙 요청 문장 틀</li>
+                  <li>용어가 안 떠오를 때 위치·캡처로 지시하는 팁</li>
+                </ul>
+                <button
+                  type="button"
+                  class="preset-btn guide-card-btn"
+                  data-report-modal-src="guide-terms.html"
+                  data-report-modal-title="대시보드 작업 때 채팅에서 쓰면 좋은 용어"
+                >
+                  전체 용어 가이드 보기
+                </button>
+              </div>
+
+              <div class="guide-modal-card">
+                <span class="ipov-code">Guide 02</span>
+                <h5 class="guide-card-title">작업 요청·되돌리기·/명령어</h5>
+                <ul class="guide-card-points">
+                  <li>작업 멈추기(Esc) · 직전 수정 되돌리기(<code>/rewind</code>)</li>
+                  <li>Word 일지 등 되돌릴 수 없는 파일의 백업 주의</li>
+                  <li><code>/clear</code> · <code>/compact</code> · <code>/run</code> · 단축키 모음</li>
+                </ul>
+                <button
+                  type="button"
+                  class="preset-btn guide-card-btn"
+                  data-report-modal-src="guide-requests.html"
+                  data-report-modal-title="대시보드 작업 요청 및 /명령어 정리"
+                >
+                  요청·명령어 가이드 보기
+                </button>
+              </div>
+
+              <div class="guide-modal-card">
+                <span class="ipov-code">Guide 03</span>
+                <h5 class="guide-card-title">토큰 아끼는 실무 전략</h5>
+                <ul class="guide-card-points">
+                  <li>작업 단위 대화 끊기(<code>/clear</code>)와 구체적 파일 지정</li>
+                  <li>큰 작업만 계획(Plan)·검토·계획 파일로 재작업 방지</li>
+                  <li>작은 수정부터 큰 기능까지 작업 크기별 추천 흐름</li>
+                </ul>
+                <button
+                  type="button"
+                  class="preset-btn guide-card-btn"
+                  data-report-modal-src="guide-tokens.html"
+                  data-report-modal-title="Claude Code 토큰 아끼는 전략"
+                >
+                  토큰 절약 전략 보기
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: ClaudeCode CLI 과정                                 -->
+      <!-- ========================================================= -->
+      <section
+        id="panel-claude-cli"
+        class="tab-panel"
+        role="tabpanel"
+        aria-labelledby="tab-claude-cli"
+        data-panel="claude-cli"
+        hidden
+      >
+        <header class="panel-header">
+          <h2 class="panel-title">ClaudeCode CLI 과정</h2>
+          <p class="panel-subtitle">터미널 기반 에이전트 환경 구축과 폴더 단위 업무자동화 실행</p>
+        </header>
+
+        <!-- 1. ClaudeCode CLI 설치 및 설정 -->
+        <article class="lesson-section" id="cli-install">
+          <h3 class="section-heading">1. ClaudeCode CLI 설치 및 설정</h3>
+          <p class="section-intro">
+            ClaudeCode CLI는 터미널에서 직접 실행되는 에이전트 도구입니다. 프로젝트 폴더 안에서 명령어 한 줄로 실행하고, 파일 읽기·생성·수정·검증을 자연어로 수행합니다.
+          </p>
+
+          <ol class="step-list">
+            <li>
+              <strong>사전 환경 확인 (Node.js LTS 또는 네이티브 설치)</strong>
+              <p>Windows PowerShell을 열고 Node.js가 설치되어 있는지 확인합니다(권장 버전 18 이상). 미설치 시 <a href="https://nodejs.org" target="_blank" rel="noopener noreferrer">nodejs.org</a>에서 LTS 버전을 설치하거나 아래 네이티브 설치 명령을 사용합니다.</p>
+            </li>
+            <li>
+              <strong>Claude Code 전역 설치</strong>
+              <p>PowerShell에서 아래 명령어를 실행해 설치하고 버전을 확인합니다.</p>
+            </li>
+          </ol>
+
+          <div class="code-panel">
+            <div class="code-panel-header">
+              <span class="code-label">ClaudeCode CLI 설치 및 실행 확인 (Windows PowerShell)</span>
+              <button type="button" class="copy-btn" data-copy-target="cmd-cli-install">복사</button>
+            </div>
+            <pre id="cmd-cli-install"><code># 1. Node.js 버전 확인
+node -v
+
+# 2. Claude Code CLI 설치 (npm 방식)
+npm install -g @anthropic-ai/claude-code
+
+# 3. 설치 확인
+claude --version
+
+# 4. 작업 폴더로 이동 후 실행 (최초 실행 시 브라우저 로그인 진행)
+cd "C:\Users\사용자명\Desktop\업무폴더"
+claude</code></pre>
+          </div>
+        </article>
+
+        <!-- 2. 기본 사용법 및 프로젝트 규칙 설정 -->
+        <article class="lesson-section" id="cli-basics">
+          <h3 class="section-heading">2. 기본 사용법 및 프로젝트 규칙(CLAUDE.md) 설정</h3>
+          <p class="section-intro">
+            CLI 세션에서 자주 쓰는 슬래시 커맨드와 업무 규칙 파일(<code>CLAUDE.md</code>)을 익혀두면 매번 같은 조건을 반복 입력하지 않아도 일관된 품질의 결과물을 얻을 수 있습니다.
+          </p>
+
+          <div class="comparison-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>명령어 / 파일</th>
+                  <th>역할</th>
+                  <th>실무 활용 시점</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>/init</code></td>
+                  <td>현재 폴더 구조를 분석해 <code>CLAUDE.md</code> 초안 생성</td>
+                  <td>새 업무 프로젝트나 보고서 폴더를 처음 열었을 때</td>
+                </tr>
+                <tr>
+                  <td><code>/compact</code></td>
+                  <td>길어진 대화 맥락을 핵심만 남기고 압축</td>
+                  <td>장시간 보고서 수정이나 대시보드 개발 중 응답이 느려질 때</td>
+                </tr>
+                <tr>
+                  <td><code>/clear</code></td>
+                  <td>현재 세션의 대화 기록을 초기화</td>
+                  <td>완전히 다른 업무 주제로 전환할 때</td>
+                </tr>
+                <tr>
+                  <td><code>CLAUDE.md</code></td>
+                  <td>폴더 내 공통 업무 규칙·용어·금지 사항 정의</td>
+                  <td>보고서 작성 톤, 개인정보 가명 처리 규칙 등을 고정할 때</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- 3. 비개발자를 위한 CLI 첫 실무 실습 -->
+        <article class="lesson-section" id="cli-practice">
+          <h3 class="section-heading">3. CLI 첫 실무 실습 예시</h3>
+          <p class="section-intro">
+            터미널에서 <code>claude</code>를 실행한 뒤, 아래와 같이 자연어로 폴더 전체의 파일 정리와 요약 보고서 생성을 지시해 보세요.
+          </p>
+
+          <div class="code-panel">
+            <div class="code-panel-header">
+              <span class="code-label">CLI 자연어 업무자동화 실습 프롬프트</span>
+              <button type="button" class="copy-btn" data-copy-target="prompt-cli-practice">복사</button>
+            </div>
+            <pre id="prompt-cli-practice"><code>현재 폴더 안에 있는 모든 PDF와 텍스트 파일 목록을 확인하고,
+각 파일의 핵심 내용을 5줄 이내로 요약한 '자료_통합_인덱스.md' 파일을 만들어줘.
+
+표 형식으로 [파일명 | 문서 유형 | 핵심 요약 | 후속 확인 필요 사항] 열을 구성하고,
+내용 중 날짜와 금액(또는 인원 수)은 누락 없이 정확히 기재해줘.</code></pre>
+          </div>
+        </article>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- 푸터: 강의 문의 및 QR 코드 -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-info">
+        <h2 class="footer-title">CLAUDE MASTER 과정</h2>
+        <p class="footer-desc">
+          학생상담·진로지원센터, 취업지원센터, 스타트업센터, 현장실습지원센터 및 대학일자리플러스센터 교직원 AI 업무자동화 교육 교안입니다.
+          강의 문의, 추가 실습 자료 안내 및 교육 일정 협의는 우측 QR 코드를 통해 확인하실 수 있습니다.
+        </p>
+      </div>
+      <div class="footer-media-group">
+        <div class="footer-qr">
+          <button
+            type="button"
+            class="qr-trigger qr-trigger--crop"
+            data-lightbox-src="images/learning_ex.png"
+            data-lightbox-caption="Mind UP"
+            aria-label="Mind UP 이미지 확대"
+          >
+            <img
+              src="images/learning_ex.png"
+              alt="Mind UP"
+              loading="lazy"
+            >
+          </button>
+          <span class="qr-caption">Mind UP (클릭 확대)</span>
+        </div>
+        <div class="footer-qr">
+          <button
+            type="button"
+            class="qr-trigger"
+            data-lightbox-src="images/qrcode-chassem.jpg"
+            data-lightbox-caption="LinkTree QR 코드"
+            data-lightbox-zoom="100"
+            aria-label="LinkTree QR 코드 확대"
+          >
+            <img
+              src="images/qrcode-chassem.jpg"
+              alt="LinkTree QR 코드"
+              loading="lazy"
+            >
+          </button>
+          <span class="qr-caption">LinkTree (클릭 확대)</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 작업 보고서 팝업 모달창 -->
+  <div class="report-modal" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle" hidden>
+    <div class="report-modal-backdrop" data-report-modal-close></div>
+    <div class="report-modal-dialog">
+      <div class="report-modal-toolbar">
+        <p class="report-modal-title" id="reportModalTitle">상담일지 자동 작성 Agent 작업 보고</p>
+        <div class="report-modal-controls">
+          <a href="agent-report.html" target="_blank" rel="noopener noreferrer" class="lightbox-btn report-modal-external">새 탭에서 열기</a>
+          <button type="button" class="lightbox-btn" id="reportModalCloseBtn" aria-label="작업 보고서 닫기">닫기 (ESC)</button>
+        </div>
+      </div>
+      <div class="report-modal-body">
+        <iframe id="reportModalFrame" title="상담일지 자동 작성 Agent 작업 보고" src="about:blank"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- 이미지 확대 라이트박스 모달 -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxCaption" hidden>
+    <div class="lightbox-backdrop" data-lightbox-close></div>
+    <div class="lightbox-dialog">
+      <div class="lightbox-toolbar">
+        <p class="lightbox-caption" id="lightboxCaption"></p>
+        <div class="lightbox-controls">
+          <button type="button" class="lightbox-btn" id="lightboxZoomBtn" aria-pressed="false">확대 (150%)</button>
+          <button type="button" class="lightbox-btn lightbox-close" id="lightboxCloseBtn" aria-label="이미지 뷰어 닫기">닫기 (ESC)</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightboxStage">
+        <img id="lightboxImage" src="" alt="">
+      </div>
+    </div>
+  </div>
+
+  <!-- 우측 하단 빠른 링크 네비게이션 -->
+  <nav class="quick-nav" aria-label="빠른 외부 링크">
+    <span class="quick-nav-title">빠른 이동</span>
+    <ul class="quick-nav-list">
+      <li>
+        <a href="https://claude.ai/" target="_blank" rel="noopener noreferrer">
+          <span>Claude.ai</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17L17 7"></path>
+            <path d="M7 7h10v10"></path>
+          </svg>
+        </a>
+      </li>
+      <li>
+        <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">
+          <span>chatGPT</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17L17 7"></path>
+            <path d="M7 7h10v10"></path>
+          </svg>
+        </a>
+      </li>
+      <li>
+        <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">
+          <span>Gemini</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17L17 7"></path>
+            <path d="M7 7h10v10"></path>
+          </svg>
+        </a>
+      </li>
+      <li>
+        <a href="https://9core1.github.io/promptories/" target="_blank" rel="noopener noreferrer">
+          <span>PROMPTORIES</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17L17 7"></path>
+            <path d="M7 7h10v10"></path>
+          </svg>
+        </a>
+      </li>
+      <li>
+        <a href="https://ai-work-automation-planner-kr.cosmichyacinth257.chatgpt.site" target="_blank" rel="noopener noreferrer">
+          <span>AI 업무자동화 플래너</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17L17 7"></path>
+            <path d="M7 7h10v10"></path>
+          </svg>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- 복사 완료 토스트 -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
