@@ -1,0 +1,620 @@
+/**
+ * CLAUDE MASTER 과정 — 로그인 · 회원가입 모달 및 Firebase 연동 모듈
+ * - Firebase Auth (Google 원클릭 로그인, 이메일/비밀번호 로그인·회원가입)
+ * - Cloud Firestore (데이터베이스 ID: CLUADE-master, 컬렉션: users, usernames)
+ */
+
+(function initAuthModule() {
+  "use strict";
+
+  const ROLE_DETAILS = {
+    student: {
+      label: "대학생",
+      loginSummary: "[대학생 맞춤 과정] 기초 AI 리터러시, 과제·발표 프롬프트 설계 및 진로·취업 준비 자동화 코스로 연결됩니다.",
+      signupSummary: "대학생 모드: 기초 디지털 리터러시부터 실무 AI 도구 활용, 진로·취업 준비 로드맵이 제공됩니다.",
+      orgLabel: "학교명",
+      orgPlaceholder: "예: 한국대학교",
+      deptLabel: "학과",
+      deptPlaceholder: "예: 컴퓨터공학과"
+    },
+    staff: {
+      label: "교직원",
+      loginSummary: "[교직원 맞춤 과정] 학생상담·진로지원센터 및 대학일자리플러스센터 실무 문서·상담일지 자동화 코스로 연결됩니다.",
+      signupSummary: "교직원 모드: 학생 상담일지 자동화, 비교과·취업 프로그램 기획 및 사업보고서 업무자동화 교안이 제공됩니다.",
+      orgLabel: "학교명",
+      orgPlaceholder: "예: 한국대학교",
+      deptLabel: "부서 / 센터",
+      deptPlaceholder: "예: 학생상담·진로지원센터"
+    },
+    practitioner: {
+      label: "실무자",
+      loginSummary: "[실무자 맞춤 과정] 반복 행정·보고서·데이터 정리 업무를 Claude Desktop App과 바이브코딩으로 자동화하는 코스로 연결됩니다.",
+      signupSummary: "실무자 모드: 실무 프롬프트 4+2 공식, 문서 변환(MarkItDown) 및 업무자동화 워크플로우 가이드가 제공됩니다.",
+      orgLabel: "소속 기관 / 기업명",
+      orgPlaceholder: "예: (주)OOO",
+      deptLabel: "부서 / 직무",
+      deptPlaceholder: "예: 기획운영팀"
+    }
+  };
+
+  const openAuthBtn = document.getElementById("openAuthModalBtn");
+  const authUserBox = document.getElementById("authUserBox");
+  const authUserLabel = document.getElementById("authUserLabel");
+  const logoutBtn = document.getElementById("logoutBtn");
+
+  const authModal = document.getElementById("authModal");
+  const authCloseBtn = document.getElementById("authModalCloseBtn");
+  const loginView = document.getElementById("authLoginView");
+  const signupView = document.getElementById("authSignupView");
+  const toSignupBtn = document.getElementById("switchToSignupBtn");
+  const toLoginBtn = document.getElementById("switchToLoginBtn");
+
+  const loginRoleButtons = Array.from(document.querySelectorAll("[data-login-role]"));
+  const loginRoleDesc = document.getElementById("loginRoleDesc");
+  const loginMethodButtons = Array.from(document.querySelectorAll("[data-login-method]"));
+  const googleMethodPanel = document.getElementById("loginGooglePanel");
+  const idMethodPanel = document.getElementById("loginIdPanel");
+  const googleSignInBtn = document.getElementById("googleSignInBtn");
+  const idLoginForm = document.getElementById("idLoginForm");
+  const loginStatusEl = document.getElementById("loginStatusMsg");
+
+  const signupRoleButtons = Array.from(document.querySelectorAll("[data-signup-role]"));
+  const signupRoleDesc = document.getElementById("signupRoleDesc");
+  const signupOrgLabel = document.getElementById("signupOrgLabel");
+  const signupOrgInput = document.getElementById("signupOrg");
+  const signupDeptLabel = document.getElementById("signupDeptLabel");
+  const signupDeptInput = document.getElementById("signupDept");
+  const signupForm = document.getElementById("signupForm");
+  const signupStatusEl = document.getElementById("signupStatusMsg");
+
+  if (!authModal) {
+    return;
+  }
+
+  let selectedLoginRole = "staff";
+  let selectedSignupRole = "staff";
+  let lastTriggerEl = null;
+  let firebaseHandles = null;
+
+  /**
+   * 모달 내부 상태 메시지를 표시합니다.
+   * @param {HTMLElement | null} el - 메시지 출력 요소
+   * @param {string} message - 안내 문구
+   * @param {"info" | "error" | "success"} type - 메시지 유형
+   */
+  function setStatusMessage(el, message, type) {
+    if (!el) {
+      return;
+    }
+    if (!message) {
+      el.hidden = true;
+      el.textContent = "";
+      el.className = "auth-status";
+      return;
+    }
+    el.hidden = false;
+    el.textContent = message;
+    el.className = "auth-status is-" + (type || "info");
+  }
+
+  /**
+   * Firebase 설정값이 실제 프로젝트 정보로 채워져 있는지 확인합니다.
+   * @returns {boolean} 설정 완료 여부
+   */
+  function isFirebaseConfigured() {
+    const cfg = window.CLAUDE_MASTER_FIREBASE && window.CLAUDE_MASTER_FIREBASE.config;
+    if (!cfg || !cfg.apiKey || !cfg.projectId) {
+      return false;
+    }
+    return !String(cfg.apiKey).startsWith("YOUR_") && !String(cfg.projectId).startsWith("YOUR_");
+  }
+
+  /**
+   * Firebase SDK(Auth, Firestore)를 지연 로드하고 CLUADE-master DB에 연결합니다.
+   * @returns {Promise<object>} Firebase 인증·DB 핸들
+   */
+  async function ensureFirebase() {
+    if (firebaseHandles) {
+      return firebaseHandles;
+    }
+    if (!isFirebaseConfigured()) {
+      throw new Error("FIREBASE_NOT_CONFIGURED");
+    }
+
+    const fbSettings = window.CLAUDE_MASTER_FIREBASE;
+    const databaseId = fbSettings.databaseId || "CLUADE-master";
+
+    const [appMod, authMod, fsMod] = await Promise.all([
+      import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js")
+    ]);
+
+    const app = appMod.getApps().length > 0
+      ? appMod.getApps()[0]
+      : appMod.initializeApp(fbSettings.config);
+    const auth = authMod.getAuth(app);
+    const db = fsMod.getFirestore(app, databaseId);
+
+    firebaseHandles = {
+      auth: auth,
+      db: db,
+      authMod: authMod,
+      fsMod: fsMod,
+      databaseId: databaseId
+    };
+    return firebaseHandles;
+  }
+
+  /**
+   * 로그인된 사용자 상태를 상단 헤더에 반영합니다.
+   * @param {{ name: string, role: string } | null} userProfile - 사용자 프로필 정보
+   */
+  function updateHeaderAuthState(userProfile) {
+    if (!openAuthBtn || !authUserBox || !authUserLabel) {
+      return;
+    }
+    if (userProfile) {
+      const roleInfo = ROLE_DETAILS[userProfile.role] || ROLE_DETAILS.staff;
+      authUserLabel.textContent = userProfile.name + " (" + roleInfo.label + ")";
+      openAuthBtn.hidden = true;
+      authUserBox.hidden = false;
+    } else {
+      authUserLabel.textContent = "";
+      openAuthBtn.hidden = false;
+      authUserBox.hidden = true;
+    }
+  }
+
+  /**
+   * 로그인/회원가입 뷰를 전환합니다.
+   * @param {"login" | "signup"} viewName - 표시할 뷰 이름
+   */
+  function switchAuthView(viewName) {
+    const isSignup = viewName === "signup";
+    if (loginView) {
+      loginView.hidden = isSignup;
+    }
+    if (signupView) {
+      signupView.hidden = !isSignup;
+    }
+    authModal.classList.toggle("is-signup-view", isSignup);
+    setStatusMessage(loginStatusEl, "", "info");
+    setStatusMessage(signupStatusEl, "", "info");
+  }
+
+  /**
+   * 인증 모달을 엽니다.
+   * @param {"login" | "signup"} initialView - 초기 뷰
+   * @param {HTMLElement | null} triggerEl - 모달을 연 버튼
+   */
+  function openAuthModal(initialView, triggerEl) {
+    lastTriggerEl = triggerEl || null;
+    switchAuthView(initialView || "login");
+    authModal.hidden = false;
+    document.body.style.overflow = "hidden";
+    if (authCloseBtn) {
+      authCloseBtn.focus();
+    }
+  }
+
+  /**
+   * 인증 모달을 닫습니다.
+   */
+  function closeAuthModal() {
+    if (authModal.hidden) {
+      return;
+    }
+    authModal.hidden = true;
+    document.body.style.overflow = "";
+    if (lastTriggerEl && typeof lastTriggerEl.focus === "function") {
+      lastTriggerEl.focus();
+    }
+  }
+
+  /**
+   * 로그인 화면의 역할 선택 상태를 갱신합니다.
+   * @param {string} roleKey - 역할 키
+   */
+  function selectLoginRole(roleKey) {
+    if (!ROLE_DETAILS[roleKey]) {
+      return;
+    }
+    selectedLoginRole = roleKey;
+    loginRoleButtons.forEach(function updateBtn(btn) {
+      const active = btn.getAttribute("data-login-role") === roleKey;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+    if (loginRoleDesc) {
+      loginRoleDesc.textContent = ROLE_DETAILS[roleKey].loginSummary;
+    }
+  }
+
+  /**
+   * 회원가입 화면의 역할 선택 상태 및 소속 입력 라벨을 갱신합니다.
+   * @param {string} roleKey - 역할 키
+   */
+  function selectSignupRole(roleKey) {
+    if (!ROLE_DETAILS[roleKey]) {
+      return;
+    }
+    selectedSignupRole = roleKey;
+    const info = ROLE_DETAILS[roleKey];
+    signupRoleButtons.forEach(function updateBtn(btn) {
+      const active = btn.getAttribute("data-signup-role") === roleKey;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+    if (signupRoleDesc) {
+      signupRoleDesc.textContent = info.signupSummary;
+    }
+    if (signupOrgLabel) {
+      signupOrgLabel.textContent = info.orgLabel;
+    }
+    if (signupOrgInput) {
+      signupOrgInput.placeholder = info.orgPlaceholder;
+    }
+    if (signupDeptLabel) {
+      signupDeptLabel.textContent = info.deptLabel;
+    }
+    if (signupDeptInput) {
+      signupDeptInput.placeholder = info.deptPlaceholder;
+    }
+  }
+
+  /**
+   * 로그인 방식 탭(Google 간편입장 / 아이디 로그인)을 전환합니다.
+   * @param {"google" | "id"} method - 로그인 방식
+   */
+  function selectLoginMethod(method) {
+    const isGoogle = method !== "id";
+    loginMethodButtons.forEach(function updateBtn(btn) {
+      const active = btn.getAttribute("data-login-method") === (isGoogle ? "google" : "id");
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+    if (googleMethodPanel) {
+      googleMethodPanel.hidden = !isGoogle;
+    }
+    if (idMethodPanel) {
+      idMethodPanel.hidden = isGoogle;
+    }
+    setStatusMessage(loginStatusEl, "", "info");
+  }
+
+  /**
+   * Firebase 오류 코드를 사용자 친화적인 한국어 메시지로 변환합니다.
+   * @param {Error & { code?: string }} error - 발생한 오류 객체
+   * @returns {string} 안내 메시지
+   */
+  function formatFirebaseError(error) {
+    if (!error) {
+      return "요청 처리 중 알 수 없는 오류가 발생했습니다.";
+    }
+    if (error.message === "FIREBASE_NOT_CONFIGURED") {
+      return "Firebase 설정이 아직 입력되지 않았습니다. firebase-config.js에 Firebase 웹 앱 설정을 입력해 주세요. (DB: CLUADE-master)";
+    }
+    const code = error.code || "";
+    const map = {
+      "auth/popup-closed-by-user": "Google 로그인 창이 닫혔습니다. 다시 시도해 주세요.",
+      "auth/email-already-in-use": "이미 가입된 이메일 주소입니다. 로그인해 주세요.",
+      "auth/invalid-email": "올바른 이메일 주소 형식이 아닙니다.",
+      "auth/weak-password": "비밀번호는 6자리 이상으로 입력해 주세요.",
+      "auth/invalid-credential": "아이디(이메일) 또는 비밀번호가 일치하지 않습니다.",
+      "auth/user-not-found": "가입된 계정을 찾을 수 없습니다.",
+      "auth/wrong-password": "비밀번호가 올바르지 않습니다.",
+      "auth/network-request-failed": "네트워크 연결을 확인한 뒤 다시 시도해 주세요."
+    };
+    return map[code] || ("인증 처리 중 오류가 발생했습니다: " + (error.message || code));
+  }
+
+  /**
+   * Google 계정으로 원클릭 로그인하고 CLUADE-master DB에 회원 정보를 저장합니다.
+   */
+  async function handleGoogleSignIn() {
+    setStatusMessage(loginStatusEl, "Google 로그인을 진행하고 있습니다...", "info");
+    if (googleSignInBtn) {
+      googleSignInBtn.disabled = true;
+    }
+
+    try {
+      const fb = await ensureFirebase();
+      const provider = new fb.authMod.GoogleAuthProvider();
+      const credential = await fb.authMod.signInWithPopup(fb.auth, provider);
+      const user = credential.user;
+
+      const userRef = fb.fsMod.doc(fb.db, "users", user.uid);
+      const existingSnap = await fb.fsMod.getDoc(userRef);
+      const displayName = user.displayName || (user.email ? user.email.split("@")[0] : "학습자");
+
+      if (!existingSnap.exists()) {
+        await fb.fsMod.setDoc(userRef, {
+          uid: user.uid,
+          name: displayName,
+          email: user.email || "",
+          role: selectedLoginRole,
+          provider: "google",
+          createdAt: fb.fsMod.serverTimestamp(),
+          lastLoginAt: fb.fsMod.serverTimestamp()
+        });
+      } else {
+        await fb.fsMod.setDoc(
+          userRef,
+          {
+            role: selectedLoginRole,
+            lastLoginAt: fb.fsMod.serverTimestamp()
+          },
+          { merge: true }
+        );
+      }
+
+      updateHeaderAuthState({ name: displayName, role: selectedLoginRole });
+      setStatusMessage(loginStatusEl, displayName + "님, 맞춤 강의실에 입장했습니다.", "success");
+      window.setTimeout(closeAuthModal, 700);
+    } catch (error) {
+      setStatusMessage(loginStatusEl, formatFirebaseError(error), "error");
+    } finally {
+      if (googleSignInBtn) {
+        googleSignInBtn.disabled = false;
+      }
+    }
+  }
+
+  /**
+   * 아이디(또는 이메일)와 비밀번호로 로그인합니다.
+   * @param {SubmitEvent} event - 폼 제출 이벤트
+   */
+  async function handleIdLogin(event) {
+    event.preventDefault();
+    const idInput = document.getElementById("loginUserId");
+    const pwInput = document.getElementById("loginPassword");
+    const rawIdentifier = idInput ? idInput.value.trim() : "";
+    const password = pwInput ? pwInput.value : "";
+
+    if (!rawIdentifier || !password) {
+      setStatusMessage(loginStatusEl, "아이디(또는 이메일)와 비밀번호를 모두 입력해 주세요.", "error");
+      return;
+    }
+
+    setStatusMessage(loginStatusEl, "로그인 정보를 확인하고 있습니다...", "info");
+
+    try {
+      const fb = await ensureFirebase();
+      let emailToUse = rawIdentifier;
+
+      if (!rawIdentifier.includes("@")) {
+        const usernameRef = fb.fsMod.doc(fb.db, "usernames", rawIdentifier.toLowerCase());
+        const usernameSnap = await fb.fsMod.getDoc(usernameRef);
+        if (!usernameSnap.exists() || !usernameSnap.data().email) {
+          setStatusMessage(loginStatusEl, "등록되지 않은 아이디입니다. 회원가입을 먼저 진행해 주세요.", "error");
+          return;
+        }
+        emailToUse = usernameSnap.data().email;
+      }
+
+      const credential = await fb.authMod.signInWithEmailAndPassword(fb.auth, emailToUse, password);
+      const user = credential.user;
+      const userRef = fb.fsMod.doc(fb.db, "users", user.uid);
+      const userSnap = await fb.fsMod.getDoc(userRef);
+      const profile = userSnap.exists() ? userSnap.data() : {};
+
+      await fb.fsMod.setDoc(
+        userRef,
+        {
+          role: selectedLoginRole,
+          lastLoginAt: fb.fsMod.serverTimestamp()
+        },
+        { merge: true }
+      );
+
+      const displayName = profile.name || user.displayName || emailToUse.split("@")[0];
+      updateHeaderAuthState({ name: displayName, role: selectedLoginRole });
+      setStatusMessage(loginStatusEl, displayName + "님, 맞춤 강의실에 입장했습니다.", "success");
+      idLoginForm.reset();
+      window.setTimeout(closeAuthModal, 700);
+    } catch (error) {
+      setStatusMessage(loginStatusEl, formatFirebaseError(error), "error");
+    }
+  }
+
+  /**
+   * 신규 회원가입을 처리하고 CLUADE-master Firestore DB에 프로필을 저장합니다.
+   * @param {SubmitEvent} event - 폼 제출 이벤트
+   */
+  async function handleSignup(event) {
+    event.preventDefault();
+
+    const nameVal = (document.getElementById("signupName").value || "").trim();
+    const userIdVal = (document.getElementById("signupUserId").value || "").trim();
+    const passwordVal = document.getElementById("signupPassword").value || "";
+    const passwordConfirmVal = document.getElementById("signupPasswordConfirm").value || "";
+    const emailVal = (document.getElementById("signupEmail").value || "").trim();
+    const orgVal = (signupOrgInput.value || "").trim();
+    const deptVal = (signupDeptInput.value || "").trim();
+
+    if (!nameVal || !userIdVal || !passwordVal || !emailVal || !orgVal || !deptVal) {
+      setStatusMessage(signupStatusEl, "필수 입력 항목(*)을 모두 작성해 주세요.", "error");
+      return;
+    }
+    if (!/^[a-zA-Z0-9._-]{3,24}$/.test(userIdVal)) {
+      setStatusMessage(signupStatusEl, "아이디는 영문, 숫자, 마침표(.), 밑줄(_) 3~24자로 입력해 주세요.", "error");
+      return;
+    }
+    if (passwordVal.length < 6) {
+      setStatusMessage(signupStatusEl, "비밀번호는 6자리 이상으로 입력해 주세요.", "error");
+      return;
+    }
+    if (passwordVal !== passwordConfirmVal) {
+      setStatusMessage(signupStatusEl, "비밀번호와 비밀번호 확인이 일치하지 않습니다.", "error");
+      return;
+    }
+
+    setStatusMessage(signupStatusEl, "회원 정보를 CLUADE-master 데이터베이스에 등록하고 있습니다...", "info");
+
+    try {
+      const fb = await ensureFirebase();
+      const normalizedId = userIdVal.toLowerCase();
+      const usernameRef = fb.fsMod.doc(fb.db, "usernames", normalizedId);
+      const usernameSnap = await fb.fsMod.getDoc(usernameRef);
+
+      if (usernameSnap.exists()) {
+        setStatusMessage(signupStatusEl, "이미 사용 중인 아이디입니다. 다른 아이디를 입력해 주세요.", "error");
+        return;
+      }
+
+      const credential = await fb.authMod.createUserWithEmailAndPassword(fb.auth, emailVal, passwordVal);
+      const user = credential.user;
+
+      if (fb.authMod.updateProfile) {
+        await fb.authMod.updateProfile(user, { displayName: nameVal });
+      }
+
+      await Promise.all([
+        fb.fsMod.setDoc(fb.fsMod.doc(fb.db, "users", user.uid), {
+          uid: user.uid,
+          name: nameVal,
+          userId: normalizedId,
+          email: emailVal,
+          role: selectedSignupRole,
+          organization: orgVal,
+          department: deptVal,
+          provider: "password",
+          createdAt: fb.fsMod.serverTimestamp(),
+          lastLoginAt: fb.fsMod.serverTimestamp()
+        }),
+        fb.fsMod.setDoc(usernameRef, {
+          uid: user.uid,
+          email: emailVal,
+          createdAt: fb.fsMod.serverTimestamp()
+        })
+      ]);
+
+      updateHeaderAuthState({ name: nameVal, role: selectedSignupRole });
+      setStatusMessage(signupStatusEl, "회원가입이 완료되었습니다. 맞춤 강의실에 입장합니다.", "success");
+      signupForm.reset();
+      window.setTimeout(closeAuthModal, 800);
+    } catch (error) {
+      setStatusMessage(signupStatusEl, formatFirebaseError(error), "error");
+    }
+  }
+
+  /**
+   * 로그아웃을 처리합니다.
+   */
+  async function handleLogout() {
+    try {
+      if (firebaseHandles) {
+        await firebaseHandles.authMod.signOut(firebaseHandles.auth);
+      }
+    } catch (error) {
+      // 로그아웃 오류는 무시하고 화면 상태를 초기화합니다.
+    }
+    updateHeaderAuthState(null);
+  }
+
+  /**
+   * 기존 Firebase 로그인 세션을 복원합니다(설정이 완료된 경우에만 실행).
+   */
+  async function restoreAuthSession() {
+    if (!isFirebaseConfigured()) {
+      return;
+    }
+    try {
+      const fb = await ensureFirebase();
+      fb.authMod.onAuthStateChanged(fb.auth, async function handleAuthState(user) {
+        if (!user) {
+          updateHeaderAuthState(null);
+          return;
+        }
+        try {
+          const userSnap = await fb.fsMod.getDoc(fb.fsMod.doc(fb.db, "users", user.uid));
+          const data = userSnap.exists() ? userSnap.data() : {};
+          const displayName = data.name || user.displayName || (user.email ? user.email.split("@")[0] : "학습자");
+          updateHeaderAuthState({ name: displayName, role: data.role || "staff" });
+        } catch (error) {
+          updateHeaderAuthState({ name: user.displayName || "학습자", role: "staff" });
+        }
+      });
+    } catch (error) {
+      // 초기 세션 복원 실패 시 비로그인 상태를 유지합니다.
+    }
+  }
+
+  // 이벤트 바인딩
+  if (openAuthBtn) {
+    openAuthBtn.addEventListener("click", function handleOpenClick() {
+      openAuthModal("login", openAuthBtn);
+    });
+  }
+
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", handleLogout);
+  }
+
+  if (authCloseBtn) {
+    authCloseBtn.addEventListener("click", closeAuthModal);
+  }
+
+  authModal.addEventListener("click", function handleBackdrop(event) {
+    if (event.target.hasAttribute("data-auth-close")) {
+      closeAuthModal();
+    }
+  });
+
+  document.addEventListener("keydown", function handleEscape(event) {
+    if (event.key === "Escape" && !authModal.hidden) {
+      closeAuthModal();
+    }
+  });
+
+  if (toSignupBtn) {
+    toSignupBtn.addEventListener("click", function handleToSignup() {
+      selectSignupRole(selectedLoginRole);
+      switchAuthView("signup");
+    });
+  }
+
+  if (toLoginBtn) {
+    toLoginBtn.addEventListener("click", function handleToLogin() {
+      selectLoginRole(selectedSignupRole);
+      switchAuthView("login");
+    });
+  }
+
+  loginRoleButtons.forEach(function bindLoginRole(btn) {
+    btn.addEventListener("click", function handleClick() {
+      selectLoginRole(btn.getAttribute("data-login-role"));
+    });
+  });
+
+  signupRoleButtons.forEach(function bindSignupRole(btn) {
+    btn.addEventListener("click", function handleClick() {
+      selectSignupRole(btn.getAttribute("data-signup-role"));
+    });
+  });
+
+  loginMethodButtons.forEach(function bindMethod(btn) {
+    btn.addEventListener("click", function handleClick() {
+      selectLoginMethod(btn.getAttribute("data-login-method"));
+    });
+  });
+
+  if (googleSignInBtn) {
+    googleSignInBtn.addEventListener("click", handleGoogleSignIn);
+  }
+
+  if (idLoginForm) {
+    idLoginForm.addEventListener("submit", handleIdLogin);
+  }
+
+  if (signupForm) {
+    signupForm.addEventListener("submit", handleSignup);
+  }
+
+  // 초기 UI 상태 설정
+  selectLoginRole(selectedLoginRole);
+  selectSignupRole(selectedSignupRole);
+  selectLoginMethod("google");
+  restoreAuthSession();
+})();

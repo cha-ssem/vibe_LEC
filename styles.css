@@ -233,6 +233,71 @@ a:hover {
   cursor: not-allowed;
 }
 
+/* 헤더 구글 로그인 / 강의실 입장 버튼 및 로그인 상태 */
+.auth-entry-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-canvas);
+  color: var(--text-ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.auth-entry-btn:hover {
+  border-color: var(--color-primary);
+  background-color: var(--bg-surface-soft);
+}
+
+.auth-user-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.auth-user-box[hidden],
+.auth-entry-btn[hidden] {
+  display: none;
+}
+
+.auth-user-label {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-ink);
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.auth-logout-btn {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background-color: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.auth-logout-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
 .theme-toggle {
   appearance: none;
   display: inline-flex;
@@ -1030,6 +1095,402 @@ code {
 }
 
 /* ==========================================================================
+   로그인 · 회원가입 팝업 모달창 (claude_design.md Cream + Coral 톤)
+   ========================================================================== */
+.auth-modal[hidden] {
+  display: none;
+}
+
+.auth-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 920;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.auth-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(20, 20, 19, 0.72);
+  backdrop-filter: blur(6px);
+}
+
+.auth-dialog {
+  position: relative;
+  z-index: 1;
+  width: min(94vw, 480px);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 32px 28px 28px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  box-shadow: 0 24px 64px rgba(20, 20, 19, 0.28);
+}
+
+.auth-modal.is-signup-view .auth-dialog {
+  width: min(94vw, 560px);
+}
+
+.auth-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-surface);
+  color: var(--text-ink);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.auth-close-btn:hover {
+  background-color: var(--bg-surface-strong);
+  border-color: var(--border-strong);
+}
+
+.auth-view[hidden],
+.auth-method-panel[hidden] {
+  display: none;
+}
+
+.auth-header {
+  margin-bottom: 22px;
+}
+
+.auth-header--center {
+  text-align: center;
+}
+
+.auth-pill-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-surface-strong);
+  color: var(--color-primary-active);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  margin-bottom: 12px;
+}
+
+.auth-pill-badge--soft {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.auth-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--text-ink);
+}
+
+.auth-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.auth-section {
+  margin-bottom: 18px;
+}
+
+.auth-step-label,
+.auth-field-heading {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-primary-active);
+}
+
+.req {
+  color: var(--color-primary);
+}
+
+/* 로그인 화면 역할 세그먼트 */
+.role-segment {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface-soft);
+  margin-bottom: 12px;
+}
+
+.role-seg-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 9px 10px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.role-seg-btn:hover {
+  color: var(--text-ink);
+}
+
+.role-seg-btn.is-active {
+  background-color: var(--color-primary);
+  color: var(--text-on-primary);
+}
+
+.role-summary-box {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface-soft);
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+/* 로그인 방식 전환 탭 */
+.method-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 18px;
+}
+
+.method-tab-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 9px 12px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.method-tab-btn.is-active {
+  background-color: var(--bg-canvas);
+  color: var(--text-ink);
+  box-shadow: 0 1px 3px rgba(20, 20, 19, 0.08);
+}
+
+/* Google 원클릭 입장 버튼 */
+.google-cta-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background-color: #ffffff;
+  color: #141413;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.google-cta-btn:hover {
+  border-color: var(--color-primary);
+  background-color: var(--bg-surface-soft);
+}
+
+.google-cta-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* 회원가입 역할 3열 카드 */
+.role-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.role-card-btn {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-canvas);
+  color: var(--text-ink);
+  font-family: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.role-card-btn strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.role-card-btn span {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.role-card-btn.is-active {
+  border-color: var(--color-primary);
+  border-width: 2px;
+  background-color: var(--color-primary-soft);
+}
+
+.role-card-btn.is-active strong {
+  color: var(--color-primary-active);
+}
+
+/* 인증 폼 */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-field label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-ink);
+}
+
+.auth-field input {
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background-color: #ffffff;
+  color: var(--text-ink);
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.auth-field input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(204, 120, 92, 0.16);
+}
+
+.auth-submit-btn {
+  width: 100%;
+  height: 46px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+  color: var(--text-on-primary);
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 4px;
+  transition: background-color var(--transition-fast);
+}
+
+.auth-submit-btn:hover {
+  background-color: var(--color-primary-active);
+}
+
+.auth-status {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.auth-status[hidden] {
+  display: none;
+}
+
+.auth-status.is-info {
+  background-color: var(--bg-surface);
+  color: var(--text-ink);
+}
+
+.auth-status.is-success {
+  background-color: rgba(93, 184, 114, 0.14);
+  color: #1f6b36;
+}
+
+.auth-status.is-error {
+  background-color: rgba(198, 69, 69, 0.12);
+  color: var(--color-error);
+}
+
+.auth-footer-switch {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.auth-link-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0 4px;
+  color: var(--color-primary);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.auth-link-btn:hover {
+  color: var(--color-primary-active);
+}
+
+/* ==========================================================================
    작업 보고서 팝업 페이지 전용 스타일 (agent-report.html)
    ========================================================================== */
 .report-header-actions {
@@ -1709,7 +2170,9 @@ code {
   .figure-stack,
   .ipov-grid,
   .caution-grid,
-  .guide-card-grid {
+  .guide-card-grid,
+  .auth-form-grid,
+  .role-card-grid {
     grid-template-columns: 1fr;
   }
 
