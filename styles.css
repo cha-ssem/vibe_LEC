@@ -2391,6 +2391,10 @@ code {
 }
 
 /* 우측 하단 빠른 이동 네비게이션 (Warm Dark Floating Card) */
+.quick-nav[hidden] {
+  display: none;
+}
+
 .quick-nav {
   position: fixed;
   right: 24px;

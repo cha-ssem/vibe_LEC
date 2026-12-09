@@ -61,6 +61,7 @@
   const openAuthBtn = document.getElementById("openAuthModalBtn");
   const authUserBox = document.getElementById("authUserBox");
   const authUserLabel = document.getElementById("authUserLabel");
+  const quickNav = document.getElementById("quickNav");
   const adminQuickNavItem = document.getElementById("adminQuickNavItem");
   const openAdminBtn = document.getElementById("openAdminDashboardBtn");
   const logoutBtn = document.getElementById("logoutBtn");
@@ -253,6 +254,9 @@
       if (adminQuickNavItem) {
         adminQuickNavItem.hidden = !isAdmin;
       }
+      if (quickNav) {
+        quickNav.hidden = !canAccessDesktopCourse();
+      }
     } else {
       authUserLabel.textContent = "";
       authUserLabel.removeAttribute("title");
@@ -260,6 +264,9 @@
       authUserBox.hidden = true;
       if (adminQuickNavItem) {
         adminQuickNavItem.hidden = true;
+      }
+      if (quickNav) {
+        quickNav.hidden = true;
       }
     }
     notifyAccessChange();
