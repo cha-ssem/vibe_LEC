@@ -77,6 +77,15 @@
   const authCloseBtn = document.getElementById("authModalCloseBtn");
   const loginView = document.getElementById("authLoginView");
   const signupView = document.getElementById("authSignupView");
+  const pendingView = document.getElementById("authPendingView");
+  const pendingBadge = document.getElementById("pendingBadge");
+  const pendingTitle = document.getElementById("pendingTitle");
+  const pendingSubtitle = document.getElementById("pendingSubtitle");
+  const pendingStatusCard = document.getElementById("pendingStatusCard");
+  const pendingUserSummary = document.getElementById("pendingUserSummary");
+  const pendingLiveText = document.getElementById("pendingLiveText");
+  const pendingStatusEl = document.getElementById("pendingStatusMsg");
+  const pendingLogoutBtn = document.getElementById("pendingLogoutBtn");
   const toSignupBtn = document.getElementById("switchToSignupBtn");
   const toLoginBtn = document.getElementById("switchToLoginBtn");
 
@@ -110,6 +119,8 @@
   let currentUserState = null;
   let adminUsersCache = [];
   let activeAdminFilter = "all";
+  let unsubscribeUserDoc = null;
+  let unsubscribeAdminUsers = null;
 
   /**
    * 지정된 이메일이 기본 관리자 계정인지 판별합니다.
@@ -226,20 +237,141 @@
   }
 
   /**
-   * 로그인/회원가입 뷰를 전환합니다.
-   * @param {"login" | "signup"} viewName - 표시할 뷰 이름
+   * 로그인/회원가입/승인 대기 뷰를 전환합니다.
+   * @param {"login" | "signup" | "pending"} viewName - 표시할 뷰 이름
    */
   function switchAuthView(viewName) {
     const isSignup = viewName === "signup";
+    const isPending = viewName === "pending";
     if (loginView) {
-      loginView.hidden = isSignup;
+      loginView.hidden = isSignup || isPending;
     }
     if (signupView) {
       signupView.hidden = !isSignup;
     }
+    if (pendingView) {
+      pendingView.hidden = !isPending;
+    }
     authModal.classList.toggle("is-signup-view", isSignup);
     setStatusMessage(loginStatusEl, "", "info");
     setStatusMessage(signupStatusEl, "", "info");
+    setStatusMessage(pendingStatusEl, "", "info");
+  }
+
+  /**
+   * 실시간 승인 대기 화면의 문구와 상태를 갱신합니다.
+   * @param {{ name: string, role: string, status: string }} profile - 회원 상태
+   */
+  function renderPendingView(profile) {
+    const roleLabel = (ROLE_DETAILS[profile.role] || ROLE_DETAILS.staff).label;
+    const st = profile.status || "pending";
+
+    if (pendingUserSummary) {
+      pendingUserSummary.textContent = profile.name + " (" + roleLabel + ")";
+    }
+    if (pendingStatusCard) {
+      pendingStatusCard.classList.toggle("is-approved", st === "approved");
+      pendingStatusCard.classList.toggle("is-rejected", st === "rejected");
+    }
+
+    if (st === "approved") {
+      if (pendingBadge) {
+        pendingBadge.textContent = "APPROVED";
+      }
+      if (pendingTitle) {
+        pendingTitle.textContent = "승인이 완료되었습니다";
+      }
+      if (pendingSubtitle) {
+        pendingSubtitle.textContent = "관리자 승인이 완료되어 맞춤 강의실로 자동 입장합니다.";
+      }
+      if (pendingLiveText) {
+        pendingLiveText.textContent = "강의실 입장 준비 완료";
+      }
+      setStatusMessage(pendingStatusEl, profile.name + "님(" + roleLabel + "), 승인이 완료되어 강의실에 입장했습니다.", "success");
+    } else if (st === "rejected") {
+      if (pendingBadge) {
+        pendingBadge.textContent = "APPROVAL REJECTED";
+      }
+      if (pendingTitle) {
+        pendingTitle.textContent = "승인이 반려되었습니다";
+      }
+      if (pendingSubtitle) {
+        pendingSubtitle.textContent = "관리자에 의해 입장이 보류 또는 반려되었습니다. 담당자에게 문의해 주세요.";
+      }
+      if (pendingLiveText) {
+        pendingLiveText.textContent = "현재 상태: 반려 (관리자 재승인 시 자동 입장)";
+      }
+      setStatusMessage(pendingStatusEl, "승인이 반려된 계정입니다. 관리자가 다시 승인하면 즉시 입장됩니다.", "error");
+    } else {
+      if (pendingBadge) {
+        pendingBadge.textContent = "APPROVAL PENDING";
+      }
+      if (pendingTitle) {
+        pendingTitle.textContent = "관리자 승인 대기 중입니다";
+      }
+      if (pendingSubtitle) {
+        pendingSubtitle.textContent = "관리자가 승인 처리하면 새로고침 없이 이 화면이 자동으로 닫히며 강의실로 입장됩니다.";
+      }
+      if (pendingLiveText) {
+        pendingLiveText.textContent = "실시간 승인 대기 중...";
+      }
+      setStatusMessage(pendingStatusEl, "", "info");
+    }
+  }
+
+  /**
+   * 로그인된 사용자의 Firestore 문서를 실시간(onSnapshot) 구독합니다.
+   * 관리자가 승인하거나 역할을 변경하면 즉시 화면에 반영되고 자동 입장합니다.
+   * @param {string} uid - 사용자 UID
+   */
+  async function subscribeUserApprovalStatus(uid) {
+    if (unsubscribeUserDoc) {
+      unsubscribeUserDoc();
+      unsubscribeUserDoc = null;
+    }
+    if (!uid) {
+      return;
+    }
+    try {
+      const fb = await ensureFirebase();
+      const userRef = fb.fsMod.doc(fb.db, "users", uid);
+      unsubscribeUserDoc = fb.fsMod.onSnapshot(
+        userRef,
+        function onUserDocSnapshot(docSnap) {
+          if (!docSnap.exists()) {
+            return;
+          }
+          const data = docSnap.data();
+          const email = data.email || (currentUserState ? currentUserState.email : "");
+          const adminFlag = isAdminEmail(email) || Boolean(data.isAdmin);
+          const role = adminFlag ? "admin" : (data.role || "staff");
+          const status = adminFlag ? "approved" : (data.status || "pending");
+          const name = data.name || (currentUserState ? currentUserState.name : "학습자");
+
+          const wasPendingModalOpen = !authModal.hidden && pendingView && !pendingView.hidden;
+
+          updateHeaderAuthState({
+            name: name,
+            role: role,
+            email: email,
+            isAdmin: adminFlag,
+            status: status
+          });
+
+          if (wasPendingModalOpen) {
+            renderPendingView({ name: name, role: role, status: status });
+            if (status === "approved") {
+              window.setTimeout(closeAuthModal, 1100);
+            }
+          }
+        },
+        function onSnapshotError() {
+          // 실시간 구독 오류 시 기존 UI 상태를 유지합니다.
+        }
+      );
+    } catch (error) {
+      // 구독 초기화 실패 시 무시합니다.
+    }
   }
 
   /**
@@ -457,13 +589,18 @@
       }
 
       updateHeaderAuthState({ name: displayName, role: resolvedRole, email: userEmail, isAdmin: adminFlag, status: resolvedStatus });
-      const statusMsg = adminFlag
-        ? displayName + "님(관리자), 로그인되었습니다. 우측 하단 네비게이션의 '관리자 대시보드'에서 회원을 관리할 수 있습니다."
-        : (resolvedStatus === "approved"
-          ? displayName + "님(" + roleLabel + "), 맞춤 강의실에 입장했습니다."
-          : displayName + "님(" + roleLabel + "), 로그인되었습니다. (관리자 승인 대기 중)");
-      setStatusMessage(loginStatusEl, statusMsg, "success");
-      window.setTimeout(closeAuthModal, 900);
+      subscribeUserApprovalStatus(user.uid);
+
+      if (adminFlag || resolvedStatus === "approved") {
+        const statusMsg = adminFlag
+          ? displayName + "님(관리자), 로그인되었습니다. 우측 하단 네비게이션의 '관리자 대시보드'에서 회원을 관리할 수 있습니다."
+          : displayName + "님(" + roleLabel + "), 맞춤 강의실에 입장했습니다.";
+        setStatusMessage(loginStatusEl, statusMsg, "success");
+        window.setTimeout(closeAuthModal, 900);
+      } else {
+        renderPendingView({ name: displayName, role: resolvedRole, status: resolvedStatus });
+        switchAuthView("pending");
+      }
     } catch (error) {
       setStatusMessage(loginStatusEl, formatFirebaseError(error), "error");
     } finally {
@@ -531,12 +668,16 @@
 
       const displayName = profile.name || user.displayName || emailToUse.split("@")[0];
       updateHeaderAuthState({ name: displayName, role: finalRole, email: emailToUse, isAdmin: finalIsAdmin, status: finalStatus });
-      const msg = finalStatus === "approved"
-        ? displayName + "님(" + roleLabel + "), 맞춤 강의실에 입장했습니다."
-        : displayName + "님(" + roleLabel + "), 로그인되었습니다. (관리자 승인 대기 중)";
-      setStatusMessage(loginStatusEl, msg, "success");
+      subscribeUserApprovalStatus(user.uid);
       idLoginForm.reset();
-      window.setTimeout(closeAuthModal, 700);
+
+      if (finalIsAdmin || finalStatus === "approved") {
+        setStatusMessage(loginStatusEl, displayName + "님(" + roleLabel + "), 맞춤 강의실에 입장했습니다.", "success");
+        window.setTimeout(closeAuthModal, 700);
+      } else {
+        renderPendingView({ name: displayName, role: finalRole, status: finalStatus });
+        switchAuthView("pending");
+      }
     } catch (error) {
       setStatusMessage(loginStatusEl, formatFirebaseError(error), "error");
     } finally {
@@ -625,9 +766,16 @@
       ]);
 
       updateHeaderAuthState({ name: nameVal, role: finalRole, email: emailVal, isAdmin: adminFlag, status: initialStatus });
-      setStatusMessage(signupStatusEl, nameVal + "님(" + roleLabel + "), 회원가입이 접수되었습니다. 관리자 승인 후 확정됩니다.", "success");
+      subscribeUserApprovalStatus(user.uid);
       signupForm.reset();
-      window.setTimeout(closeAuthModal, 800);
+
+      if (adminFlag) {
+        setStatusMessage(signupStatusEl, nameVal + "님(관리자), 회원가입이 완료되었습니다.", "success");
+        window.setTimeout(closeAuthModal, 800);
+      } else {
+        renderPendingView({ name: nameVal, role: finalRole, status: initialStatus });
+        switchAuthView("pending");
+      }
     } catch (error) {
       setStatusMessage(signupStatusEl, formatFirebaseError(error), "error");
     } finally {
@@ -639,6 +787,14 @@
    * 로그아웃을 처리합니다.
    */
   async function handleLogout() {
+    if (unsubscribeUserDoc) {
+      unsubscribeUserDoc();
+      unsubscribeUserDoc = null;
+    }
+    if (unsubscribeAdminUsers) {
+      unsubscribeAdminUsers();
+      unsubscribeAdminUsers = null;
+    }
     try {
       if (firebaseHandles) {
         await firebaseHandles.authMod.signOut(firebaseHandles.auth);
@@ -646,6 +802,8 @@
     } catch (error) {
       // 로그아웃 오류는 무시하고 화면 상태를 초기화합니다.
     }
+    closeAdminModal();
+    closeAuthModal();
     updateHeaderAuthState(null);
   }
 
@@ -701,6 +859,7 @@
             isAdmin: adminFlag,
             status: finalStatus
           });
+          subscribeUserApprovalStatus(user.uid);
         } catch (error) {
           const fallbackAdmin = isAdminEmail(user.email || "");
           updateHeaderAuthState({
@@ -891,58 +1050,71 @@
   }
 
   /**
-   * Firestore에서 전체 회원 목록을 불러옵니다(관리자 전용).
+   * Firestore의 users 컬렉션을 실시간(onSnapshot) 구독해 관리자 대시보드를 자동 갱신합니다.
    */
-  async function loadAdminUsers() {
+  async function subscribeAdminUsers() {
     if (!adminUsersTbody) {
       return;
     }
-    setStatusMessage(adminStatusEl, "회원 목록을 불러오고 있습니다...", "info");
+    if (unsubscribeAdminUsers) {
+      unsubscribeAdminUsers();
+      unsubscribeAdminUsers = null;
+    }
+
+    setStatusMessage(adminStatusEl, "실시간 회원 목록에 연결 중입니다...", "info");
     adminUsersTbody.innerHTML = '<tr><td colspan="5" class="admin-empty-cell">불러오는 중...</td></tr>';
 
     try {
       const fb = await ensureFirebase();
-      const usersSnap = await withTimeout(fb.fsMod.getDocs(fb.fsMod.collection(fb.db, "users")), 10000);
-      const list = [];
-      usersSnap.forEach(function collectDoc(docSnap) {
-        const d = docSnap.data();
-        const email = d.email || "";
-        const adminFlag = isAdminEmail(email) || Boolean(d.isAdmin);
-        list.push({
-          uid: docSnap.id,
-          name: d.name || "",
-          userId: d.userId || "",
-          email: email,
-          organization: d.organization || "",
-          department: d.department || "",
-          provider: d.provider || "password",
-          role: adminFlag ? (d.role || "admin") : (d.role || "staff"),
-          roleLabel: d.roleLabel || (ROLE_DETAILS[d.role] ? ROLE_DETAILS[d.role].label : (adminFlag ? "관리자" : "교직원")),
-          isAdmin: adminFlag,
-          status: adminFlag ? "approved" : (d.status || "pending")
-        });
-      });
+      const usersCol = fb.fsMod.collection(fb.db, "users");
+      unsubscribeAdminUsers = fb.fsMod.onSnapshot(
+        usersCol,
+        function onAdminUsersSnapshot(usersSnap) {
+          const list = [];
+          usersSnap.forEach(function collectDoc(docSnap) {
+            const d = docSnap.data();
+            const email = d.email || "";
+            const adminFlag = isAdminEmail(email) || Boolean(d.isAdmin);
+            list.push({
+              uid: docSnap.id,
+              name: d.name || "",
+              userId: d.userId || "",
+              email: email,
+              organization: d.organization || "",
+              department: d.department || "",
+              provider: d.provider || "password",
+              role: adminFlag ? (d.role || "admin") : (d.role || "staff"),
+              roleLabel: d.roleLabel || (ROLE_DETAILS[d.role] ? ROLE_DETAILS[d.role].label : (adminFlag ? "관리자" : "교직원")),
+              isAdmin: adminFlag,
+              status: adminFlag ? "approved" : (d.status || "pending")
+            });
+          });
 
-      // 승인 대기 회원이 맨 위로 오도록 정렬
-      const statusOrder = { pending: 0, approved: 1, rejected: 2 };
-      list.sort(function sortUsers(a, b) {
-        const diff = (statusOrder[a.status] ?? 9) - (statusOrder[b.status] ?? 9);
-        if (diff !== 0) {
-          return diff;
+          // 승인 대기 회원이 맨 위로 오도록 정렬
+          const statusOrder = { pending: 0, approved: 1, rejected: 2 };
+          list.sort(function sortUsers(a, b) {
+            const diff = (statusOrder[a.status] ?? 9) - (statusOrder[b.status] ?? 9);
+            if (diff !== 0) {
+              return diff;
+            }
+            return (a.name || "").localeCompare(b.name || "", "ko");
+          });
+
+          adminUsersCache = list;
+          updateAdminStats();
+          renderAdminUsersTable();
+          setStatusMessage(adminStatusEl, "실시간 동기화 중 · 신규 가입 및 승인 변경이 즉시 반영됩니다.", "info");
+        },
+        function onAdminSnapshotError(error) {
+          const msg = error && error.code === "permission-denied"
+            ? "권한이 거부되었습니다. Firestore 보안 규칙에 관리자(teacha99@gmail.com) 전체 조회·수정 권한을 추가해 주세요."
+            : formatFirebaseError(error);
+          setStatusMessage(adminStatusEl, msg, "error");
+          adminUsersTbody.innerHTML = '<tr><td colspan="5" class="admin-empty-cell">회원 목록을 불러오지 못했습니다.</td></tr>';
         }
-        return (a.name || "").localeCompare(b.name || "", "ko");
-      });
-
-      adminUsersCache = list;
-      updateAdminStats();
-      renderAdminUsersTable();
-      setStatusMessage(adminStatusEl, "", "info");
+      );
     } catch (error) {
-      const msg = error && error.code === "permission-denied"
-        ? "권한이 거부되었습니다. Firestore 보안 규칙에 관리자(teacha99@gmail.com) 전체 조회·수정 권한을 추가해 주세요."
-        : formatFirebaseError(error);
-      setStatusMessage(adminStatusEl, msg, "error");
-      adminUsersTbody.innerHTML = '<tr><td colspan="5" class="admin-empty-cell">회원 목록을 불러오지 못했습니다.</td></tr>';
+      setStatusMessage(adminStatusEl, formatFirebaseError(error), "error");
     }
   }
 
@@ -1039,22 +1211,26 @@
     }
     adminModal.hidden = false;
     document.body.style.overflow = "hidden";
-    loadAdminUsers();
+    subscribeAdminUsers();
     if (adminCloseBtn) {
       adminCloseBtn.focus();
     }
   }
 
   /**
-   * 관리자 대시보드 모달을 닫습니다.
+   * 관리자 대시보드 모달을 닫고 실시간 구독을 정리합니다.
    */
   function closeAdminModal() {
+    if (unsubscribeAdminUsers) {
+      unsubscribeAdminUsers();
+      unsubscribeAdminUsers = null;
+    }
     if (!adminModal || adminModal.hidden) {
       return;
     }
     adminModal.hidden = true;
     document.body.style.overflow = "";
-    if (openAdminBtn && !openAdminBtn.hidden) {
+    if (openAdminBtn && adminQuickNavItem && !adminQuickNavItem.hidden) {
       openAdminBtn.focus();
     }
   }
@@ -1069,7 +1245,15 @@
   }
 
   if (adminRefreshBtn) {
-    adminRefreshBtn.addEventListener("click", loadAdminUsers);
+    adminRefreshBtn.addEventListener("click", subscribeAdminUsers);
+  }
+
+  if (pendingLogoutBtn) {
+    pendingLogoutBtn.addEventListener("click", function handlePendingLogout() {
+      handleLogout().then(function reopenLogin() {
+        openAuthModal("login", openAuthBtn);
+      });
+    });
   }
 
   if (adminModal) {

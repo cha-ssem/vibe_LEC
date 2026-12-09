@@ -1115,6 +1115,31 @@ claude</code></pre>
           <button type="button" class="auth-link-btn" id="switchToLoginBtn">로그인하기</button>
         </div>
       </div>
+
+      <!-- 3. 실시간 승인 대기 뷰 -->
+      <div class="auth-view" id="authPendingView" hidden>
+        <div class="auth-header auth-header--center">
+          <span class="auth-pill-badge auth-pill-badge--soft" id="pendingBadge">APPROVAL PENDING</span>
+          <h2 class="auth-title" id="pendingTitle">관리자 승인 대기 중입니다</h2>
+          <p class="auth-subtitle" id="pendingSubtitle">
+            관리자가 회원가입을 승인하면 새로고침 없이 이 화면이 자동으로 닫히며 강의실로 입장됩니다.
+          </p>
+        </div>
+
+        <div class="pending-status-card" id="pendingStatusCard">
+          <span class="pending-pulse" aria-hidden="true"></span>
+          <div class="pending-info">
+            <strong id="pendingUserSummary">확인 중...</strong>
+            <span id="pendingLiveText">실시간 승인 상태를 확인하고 있습니다...</span>
+          </div>
+        </div>
+
+        <div class="auth-status" id="pendingStatusMsg" role="status" aria-live="polite" hidden></div>
+
+        <div class="pending-actions">
+          <button type="button" class="preset-btn pending-logout-btn" id="pendingLogoutBtn">로그아웃 / 다른 계정으로 로그인</button>
+        </div>
+      </div>
     </div>
   </div>
 
