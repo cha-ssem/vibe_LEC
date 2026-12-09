@@ -122,7 +122,7 @@
     }
 
     const fbSettings = window.CLAUDE_MASTER_FIREBASE;
-    const databaseId = fbSettings.databaseId || "CLUADE-master";
+    const databaseId = fbSettings.databaseId || "(default)";
 
     const [appMod, authMod, fsMod] = await Promise.all([
       import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"),
@@ -134,7 +134,9 @@
       ? appMod.getApps()[0]
       : appMod.initializeApp(fbSettings.config);
     const auth = authMod.getAuth(app);
-    const db = fsMod.getFirestore(app, databaseId);
+    const db = databaseId === "(default)"
+      ? fsMod.getFirestore(app)
+      : fsMod.getFirestore(app, databaseId);
 
     firebaseHandles = {
       auth: auth,
@@ -304,13 +306,31 @@
       "auth/invalid-credential": "아이디(이메일) 또는 비밀번호가 일치하지 않습니다.",
       "auth/user-not-found": "가입된 계정을 찾을 수 없습니다.",
       "auth/wrong-password": "비밀번호가 올바르지 않습니다.",
+      "auth/unauthorized-domain": "현재 접속 도메인이 Firebase 승인된 도메인에 등록되지 않았습니다. Firebase Console(Authentication > Settings > 승인된 도메인)에 도메인을 추가하거나 localhost로 접속해 주세요.",
       "auth/network-request-failed": "네트워크 연결을 확인한 뒤 다시 시도해 주세요."
     };
     return map[code] || ("인증 처리 중 오류가 발생했습니다: " + (error.message || code));
   }
 
   /**
-   * Google 계정으로 원클릭 로그인하고 CLUADE-master DB에 회원 정보를 저장합니다.
+   * 비동기 작업에 제한 시간을 걸어 무한 대기를 방지합니다.
+   * @param {Promise<any>} promise - 실행할 Promise
+   * @param {number} ms - 제한 시간(밀리초)
+   * @returns {Promise<any>}
+   */
+  function withTimeout(promise, ms) {
+    return Promise.race([
+      promise,
+      new Promise(function rejectOnTimeout(_, reject) {
+        window.setTimeout(function onTimeout() {
+          reject(new Error("FIRESTORE_TIMEOUT"));
+        }, ms);
+      })
+    ]);
+  }
+
+  /**
+   * Google 계정으로 원클릭 로그인하고 Firestore DB에 회원 정보를 저장합니다.
    */
   async function handleGoogleSignIn() {
     setStatusMessage(loginStatusEl, "Google 로그인을 진행하고 있습니다...", "info");
@@ -323,30 +343,43 @@
       const provider = new fb.authMod.GoogleAuthProvider();
       const credential = await fb.authMod.signInWithPopup(fb.auth, provider);
       const user = credential.user;
-
-      const userRef = fb.fsMod.doc(fb.db, "users", user.uid);
-      const existingSnap = await fb.fsMod.getDoc(userRef);
       const displayName = user.displayName || (user.email ? user.email.split("@")[0] : "학습자");
 
-      if (!existingSnap.exists()) {
-        await fb.fsMod.setDoc(userRef, {
-          uid: user.uid,
-          name: displayName,
-          email: user.email || "",
-          role: selectedLoginRole,
-          provider: "google",
-          createdAt: fb.fsMod.serverTimestamp(),
-          lastLoginAt: fb.fsMod.serverTimestamp()
-        });
-      } else {
-        await fb.fsMod.setDoc(
-          userRef,
-          {
+      setStatusMessage(loginStatusEl, "회원 프로필을 저장하고 있습니다...", "info");
+
+      try {
+        const userRef = fb.fsMod.doc(fb.db, "users", user.uid);
+        const existingSnap = await withTimeout(fb.fsMod.getDoc(userRef), 8000);
+
+        if (!existingSnap.exists()) {
+          await withTimeout(fb.fsMod.setDoc(userRef, {
+            uid: user.uid,
+            name: displayName,
+            email: user.email || "",
             role: selectedLoginRole,
+            provider: "google",
+            createdAt: fb.fsMod.serverTimestamp(),
             lastLoginAt: fb.fsMod.serverTimestamp()
-          },
-          { merge: true }
+          }), 8000);
+        } else {
+          await withTimeout(fb.fsMod.setDoc(
+            userRef,
+            {
+              role: selectedLoginRole,
+              lastLoginAt: fb.fsMod.serverTimestamp()
+            },
+            { merge: true }
+          ), 8000);
+        }
+      } catch (dbError) {
+        // Firestore 저장이 지연/실패해도 Google 인증 자체는 완료되었으므로 안내 후 입장 처리합니다.
+        updateHeaderAuthState({ name: displayName, role: selectedLoginRole });
+        setStatusMessage(
+          loginStatusEl,
+          displayName + "님, Google 로그인은 완료되었으나 Firestore 저장에 실패했습니다. (Firestore 생성 여부 및 보안 규칙을 확인해 주세요)",
+          "error"
         );
+        return;
       }
 
       updateHeaderAuthState({ name: displayName, role: selectedLoginRole });

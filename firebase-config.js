@@ -8,8 +8,8 @@
  */
 
 window.CLAUDE_MASTER_FIREBASE = {
-  // Firestore 데이터베이스 이름 (사용자 지정)
-  databaseId: "CLUADE-master",
+  // Firestore 데이터베이스 이름 (프로젝트 cluade-master의 기본 DB: "(default)")
+  databaseId: "(default)",
 
   // 아래 값을 실제 Firebase 프로젝트의 웹 앱 설정으로 교체하세요.
   config: {
