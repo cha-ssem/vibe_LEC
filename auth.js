@@ -211,12 +211,35 @@
   }
 
   /**
+   * 현재 로그인된 사용자가 승인된 회원(또는 관리자)인지 판별합니다.
+   * @returns {boolean}
+   */
+  function canAccessDesktopCourse() {
+    if (!currentUserState) {
+      return false;
+    }
+    return Boolean(currentUserState.isAdmin || currentUserState.status === "approved");
+  }
+
+  /**
+   * 과정 접근 권한 변경 이벤트를 전파합니다.
+   */
+  function notifyAccessChange() {
+    window.dispatchEvent(new CustomEvent("claude-auth-access-change", {
+      detail: {
+        canAccessDesktop: canAccessDesktopCourse()
+      }
+    }));
+  }
+
+  /**
    * 로그인된 사용자 상태를 상단 헤더에 반영합니다.
    * @param {{ name: string, role: string, email?: string, isAdmin?: boolean, status?: string } | null} userProfile - 사용자 프로필 정보
    */
   function updateHeaderAuthState(userProfile) {
     currentUserState = userProfile || null;
     if (!openAuthBtn || !authUserBox || !authUserLabel) {
+      notifyAccessChange();
       return;
     }
     if (userProfile) {
@@ -239,7 +262,26 @@
         adminQuickNavItem.hidden = true;
       }
     }
+    notifyAccessChange();
   }
+
+  // script.js에서 과정 접근 권한을 확인하고 로그인/승인 대기 모달을 열 수 있도록 전역 인터페이스 제공
+  window.CLAUDE_MASTER_ACCESS = {
+    canAccessDesktop: canAccessDesktopCourse,
+    requestDesktopAccess: function requestDesktopAccess(triggerEl) {
+      if (currentUserState && !canAccessDesktopCourse()) {
+        renderPendingView({
+          name: currentUserState.name,
+          role: currentUserState.role,
+          status: currentUserState.status || "pending"
+        });
+        openAuthModal("pending", triggerEl || null);
+      } else {
+        openAuthModal("login", triggerEl || null);
+        setStatusMessage(loginStatusEl, "승인된 회원만 'Claude Desktop App 과정'에 입장할 수 있습니다. 로그인해 주세요.", "info");
+      }
+    }
+  };
 
   /**
    * 로그인/회원가입/승인 대기 뷰를 전환합니다.
@@ -1362,5 +1404,6 @@
   selectLoginRole(selectedLoginRole);
   selectSignupRole(selectedSignupRole);
   selectLoginMethod("google");
+  notifyAccessChange();
   restoreAuthSession();
 })();

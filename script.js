@@ -156,11 +156,56 @@
   }
 
   /**
+   * Claude Desktop App 과정 접근 가능 여부를 확인합니다.
+   * @returns {boolean} 승인된 회원 또는 관리자 여부
+   */
+  function canAccessDesktopTab() {
+    if (window.CLAUDE_MASTER_ACCESS && typeof window.CLAUDE_MASTER_ACCESS.canAccessDesktop === "function") {
+      return window.CLAUDE_MASTER_ACCESS.canAccessDesktop();
+    }
+    return false;
+  }
+
+  /**
+   * Claude Desktop App 과정 탭의 잠금 표시 상태를 동기화합니다.
+   */
+  function syncDesktopTabLockState() {
+    const unlocked = canAccessDesktopTab();
+    const desktopTabBtn = document.getElementById("tab-claude-desktop");
+    const desktopJumpBtn = document.querySelector('[data-jump-tab="claude-desktop"]');
+
+    if (desktopTabBtn) {
+      desktopTabBtn.classList.toggle("is-locked", !unlocked);
+      desktopTabBtn.title = unlocked
+        ? "Claude Desktop App 과정 보기"
+        : "승인된 회원만 접근할 수 있습니다. 로그인 또는 관리자 승인을 기다려 주세요.";
+    }
+    if (desktopJumpBtn) {
+      desktopJumpBtn.classList.toggle("is-locked", !unlocked);
+    }
+
+    // 접근 권한이 회수된 경우(로그아웃·반려 등) 열려 있던 Desktop 탭에서 기본 탭으로 복귀
+    if (!unlocked && desktopTabBtn && desktopTabBtn.classList.contains("is-active")) {
+      activateTab(DEFAULT_TAB_ID, false);
+      window.history.replaceState(null, "", "#" + DEFAULT_TAB_ID);
+    }
+  }
+
+  /**
    * 지정한 ID의 과정 탭을 활성화합니다.
    * @param {string} tabId - 활성화할 탭의 data-tab 값
    * @param {boolean} shouldScrollTop - 전환 시 본문 상단으로 스크롤할지 여부
+   * @param {HTMLElement | null} triggerEl - 클릭한 트리거 요소
    */
-  function activateTab(tabId, shouldScrollTop) {
+  function activateTab(tabId, shouldScrollTop, triggerEl) {
+    if (tabId === "claude-desktop" && !canAccessDesktopTab()) {
+      showToast("승인된 회원만 'Claude Desktop App 과정'에 접근할 수 있습니다.");
+      if (window.CLAUDE_MASTER_ACCESS && typeof window.CLAUDE_MASTER_ACCESS.requestDesktopAccess === "function") {
+        window.CLAUDE_MASTER_ACCESS.requestDesktopAccess(triggerEl || null);
+      }
+      return false;
+    }
+
     let targetPanel = null;
 
     tabButtons.forEach(function updateButton(btn) {
@@ -189,6 +234,7 @@
         mainEl.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }
+    return true;
   }
 
   /**
@@ -202,8 +248,7 @@
     enabledTabButtons.forEach(function bindTabButton(btn, index) {
       btn.addEventListener("click", function handleTabClick() {
         const targetId = btn.dataset.tab;
-        if (targetId) {
-          activateTab(targetId, true);
+        if (targetId && activateTab(targetId, true, btn)) {
           window.history.replaceState(null, "", "#" + targetId);
         }
       });
@@ -217,7 +262,7 @@
         const nextIndex = (index + direction + enabledTabButtons.length) % enabledTabButtons.length;
         const nextBtn = enabledTabButtons[nextIndex];
         nextBtn.focus();
-        activateTab(nextBtn.dataset.tab, false);
+        activateTab(nextBtn.dataset.tab, false, nextBtn);
       });
     });
 
@@ -230,14 +275,19 @@
     jumpButtons.forEach(function bindJumpButton(jumpBtn) {
       jumpBtn.addEventListener("click", function handleJumpClick() {
         const targetId = jumpBtn.getAttribute("data-jump-tab");
-        if (targetId && validTabIds.includes(targetId)) {
-          activateTab(targetId, true);
+        if (targetId && validTabIds.includes(targetId) && activateTab(targetId, true, jumpBtn)) {
           window.history.replaceState(null, "", "#" + targetId);
         }
       });
     });
 
-    const initialTab = validTabIds.includes(hashId) ? hashId : DEFAULT_TAB_ID;
+    syncDesktopTabLockState();
+    window.addEventListener("claude-auth-access-change", syncDesktopTabLockState);
+
+    const initialTab =
+      validTabIds.includes(hashId) && (hashId !== "claude-desktop" || canAccessDesktopTab())
+        ? hashId
+        : DEFAULT_TAB_ID;
     activateTab(initialTab, false);
   }
 
