@@ -279,6 +279,29 @@ a:hover {
   border: 1px solid var(--border-subtle);
 }
 
+.auth-admin-btn {
+  appearance: none;
+  border: 0;
+  background-color: var(--color-primary);
+  color: var(--text-on-primary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast);
+}
+
+.auth-admin-btn:hover {
+  background-color: var(--color-primary-active);
+}
+
+.auth-admin-btn[hidden] {
+  display: none;
+}
+
 .auth-logout-btn {
   appearance: none;
   border: 1px solid var(--border-subtle);
@@ -1491,6 +1514,247 @@ code {
 }
 
 /* ==========================================================================
+   관리자 회원 승인 · 역할 관리 대시보드 모달
+   ========================================================================== */
+.admin-modal[hidden] {
+  display: none;
+}
+
+.admin-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 930;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.admin-modal-dialog {
+  position: relative;
+  z-index: 1;
+  width: min(96vw, 1140px);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-xl);
+  border: 1px solid rgba(250, 249, 245, 0.14);
+  background-color: var(--bg-canvas);
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(20, 20, 19, 0.34);
+}
+
+.admin-modal-body {
+  padding: 24px 28px 28px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.admin-stat-card {
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-stat-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.admin-stat-value {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--text-ink);
+}
+
+.admin-stat-card.is-pending .admin-stat-value {
+  color: var(--color-primary);
+}
+
+.admin-stat-card.is-approved .admin-stat-value {
+  color: #2f7d44;
+}
+
+.admin-stat-card.is-rejected .admin-stat-value {
+  color: var(--color-error);
+}
+
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.admin-filter-group {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.admin-filter-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.admin-filter-btn.is-active {
+  background-color: var(--color-primary);
+  color: var(--text-on-primary);
+}
+
+.admin-search-input {
+  width: min(100%, 280px);
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background-color: #ffffff;
+  color: var(--text-ink);
+  font-family: inherit;
+  font-size: 13.5px;
+}
+
+.admin-search-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(204, 120, 92, 0.15);
+}
+
+.admin-table-wrap {
+  margin-top: 12px;
+}
+
+.admin-user-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--text-ink);
+}
+
+.admin-user-sub {
+  display: block;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.admin-role-select {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: #ffffff;
+  color: var(--text-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-badge.is-pending {
+  background-color: rgba(204, 120, 92, 0.15);
+  color: var(--color-primary-active);
+}
+
+.status-badge.is-approved {
+  background-color: rgba(93, 184, 114, 0.16);
+  color: #1f6b36;
+}
+
+.status-badge.is-rejected {
+  background-color: rgba(198, 69, 69, 0.14);
+  color: var(--color-error);
+}
+
+.status-badge.is-admin {
+  background-color: var(--bg-dark);
+  color: var(--text-on-dark);
+  font-size: 11px;
+  padding: 2px 8px;
+}
+
+.admin-action-group {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.admin-act-btn {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-canvas);
+  color: var(--text-ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.admin-act-btn.is-approve:hover {
+  background-color: #2f7d44;
+  border-color: #2f7d44;
+  color: #ffffff;
+}
+
+.admin-act-btn.is-reject:hover {
+  background-color: var(--color-error);
+  border-color: var(--color-error);
+  color: #ffffff;
+}
+
+.admin-act-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.admin-empty-cell {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
    작업 보고서 팝업 페이지 전용 스타일 (agent-report.html)
    ========================================================================== */
 .report-header-actions {
@@ -2172,7 +2436,8 @@ code {
   .caution-grid,
   .guide-card-grid,
   .auth-form-grid,
-  .role-card-grid {
+  .role-card-grid,
+  .admin-stats {
     grid-template-columns: 1fr;
   }
 

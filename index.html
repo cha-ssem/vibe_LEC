@@ -83,6 +83,7 @@
 
         <div class="auth-user-box" id="authUserBox" hidden>
           <span class="auth-user-label" id="authUserLabel"></span>
+          <button type="button" class="auth-admin-btn" id="openAdminDashboardBtn" hidden>관리자 대시보드</button>
           <button type="button" class="auth-logout-btn" id="logoutBtn">로그아웃</button>
         </div>
       </div>
@@ -1113,6 +1114,72 @@ claude</code></pre>
         <div class="auth-footer-switch">
           <span>이미 계정이 있으신가요?</span>
           <button type="button" class="auth-link-btn" id="switchToLoginBtn">로그인하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 관리자 회원 승인·역할 관리 대시보드 모달 -->
+  <div class="admin-modal" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle" hidden>
+    <div class="report-modal-backdrop" data-admin-close></div>
+    <div class="admin-modal-dialog">
+      <div class="report-modal-toolbar">
+        <p class="report-modal-title" id="adminModalTitle">관리자 대시보드 — 회원가입 승인 및 역할 관리</p>
+        <div class="report-modal-controls">
+          <button type="button" class="lightbox-btn" id="adminRefreshBtn">새로고침</button>
+          <button type="button" class="lightbox-btn" id="adminModalCloseBtn" aria-label="관리자 대시보드 닫기">닫기 (ESC)</button>
+        </div>
+      </div>
+
+      <div class="admin-modal-body">
+        <div class="admin-stats" aria-label="회원 현황 요약">
+          <div class="admin-stat-card">
+            <span class="admin-stat-label">전체 회원</span>
+            <strong class="admin-stat-value" id="adminStatTotal">0</strong>
+          </div>
+          <div class="admin-stat-card is-pending">
+            <span class="admin-stat-label">승인 대기</span>
+            <strong class="admin-stat-value" id="adminStatPending">0</strong>
+          </div>
+          <div class="admin-stat-card is-approved">
+            <span class="admin-stat-label">승인 완료</span>
+            <strong class="admin-stat-value" id="adminStatApproved">0</strong>
+          </div>
+          <div class="admin-stat-card is-rejected">
+            <span class="admin-stat-label">반려</span>
+            <strong class="admin-stat-value" id="adminStatRejected">0</strong>
+          </div>
+        </div>
+
+        <div class="admin-toolbar">
+          <div class="admin-filter-group" role="tablist" aria-label="승인 상태 필터">
+            <button type="button" class="admin-filter-btn is-active" data-admin-filter="all">전체</button>
+            <button type="button" class="admin-filter-btn" data-admin-filter="pending">승인 대기</button>
+            <button type="button" class="admin-filter-btn" data-admin-filter="approved">승인 완료</button>
+            <button type="button" class="admin-filter-btn" data-admin-filter="rejected">반려</button>
+          </div>
+          <input type="search" id="adminSearchInput" class="admin-search-input" placeholder="이름, 이메일, 소속 검색...">
+        </div>
+
+        <div class="auth-status" id="adminStatusMsg" role="status" aria-live="polite" hidden></div>
+
+        <div class="comparison-table-wrap admin-table-wrap">
+          <table class="data-table admin-table">
+            <thead>
+              <tr>
+                <th>회원 정보</th>
+                <th>소속 / 부서</th>
+                <th>학습자 역할 변경</th>
+                <th>승인 상태</th>
+                <th>승인 처리</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersTbody">
+              <tr>
+                <td colspan="5" class="admin-empty-cell">회원 목록을 불러오는 중입니다...</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
