@@ -12,6 +12,7 @@
   const ROLE_DETAILS = {
     student: {
       label: "대학생",
+      emoji: "🎓",
       loginSummary: "[대학생 맞춤 과정] 기초 AI 리터러시, 과제·발표 프롬프트 설계 및 진로·취업 준비 자동화 코스로 연결됩니다.",
       signupSummary: "대학생 모드: 기초 디지털 리터러시부터 실무 AI 도구 활용, 진로·취업 준비 로드맵이 제공됩니다.",
       orgLabel: "학교명",
@@ -21,6 +22,7 @@
     },
     staff: {
       label: "교직원",
+      emoji: "🏛️",
       loginSummary: "[교직원 맞춤 과정] 학생상담·진로지원센터 및 대학일자리플러스센터 실무 문서·상담일지 자동화 코스로 연결됩니다.",
       signupSummary: "교직원 모드: 학생 상담일지 자동화, 비교과·취업 프로그램 기획 및 사업보고서 업무자동화 교안이 제공됩니다.",
       orgLabel: "학교명",
@@ -30,6 +32,7 @@
     },
     practitioner: {
       label: "실무자",
+      emoji: "💼",
       loginSummary: "[실무자 맞춤 과정] 반복 행정·보고서·데이터 정리 업무를 Claude Desktop App과 바이브코딩으로 자동화하는 코스로 연결됩니다.",
       signupSummary: "실무자 모드: 실무 프롬프트 4+2 공식, 문서 변환(MarkItDown) 및 업무자동화 워크플로우 가이드가 제공됩니다.",
       orgLabel: "소속 기관 / 기업명",
@@ -39,6 +42,7 @@
     },
     admin: {
       label: "관리자",
+      emoji: "🛡️",
       loginSummary: "[관리자] 회원가입 승인 처리 및 회원 역할 관리 대시보드에 접근할 수 있습니다.",
       signupSummary: "관리자 모드",
       orgLabel: "소속",
@@ -217,10 +221,10 @@
     }
     if (userProfile) {
       const isAdmin = Boolean(userProfile.isAdmin || isAdminEmail(userProfile.email));
-      const roleInfo = ROLE_DETAILS[userProfile.role] || ROLE_DETAILS.staff;
-      const roleText = isAdmin ? "관리자" : roleInfo.label;
+      const roleInfo = isAdmin ? ROLE_DETAILS.admin : (ROLE_DETAILS[userProfile.role] || ROLE_DETAILS.staff);
       const statusSuffix = !isAdmin && userProfile.status === "pending" ? " · 승인 대기" : "";
-      authUserLabel.textContent = userProfile.name + " (" + roleText + statusSuffix + ")";
+      authUserLabel.textContent = roleInfo.emoji + " " + userProfile.name + statusSuffix;
+      authUserLabel.title = roleInfo.label;
       openAuthBtn.hidden = true;
       authUserBox.hidden = false;
       if (adminQuickNavItem) {
@@ -228,6 +232,7 @@
       }
     } else {
       authUserLabel.textContent = "";
+      authUserLabel.removeAttribute("title");
       openAuthBtn.hidden = false;
       authUserBox.hidden = true;
       if (adminQuickNavItem) {
