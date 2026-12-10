@@ -217,8 +217,20 @@
           </div>
         </article>
 
+        <!-- 비승인 사용자용 열람 제한 안내 카드 -->
+        <div class="course-gate-card" id="aiCourseGateCard">
+          <div class="course-gate-body">
+            <span class="course-gate-badge">승인 회원 전용 콘텐츠</span>
+            <h3 class="course-gate-title">이후 과정은 관리자 승인 후 열람할 수 있습니다</h3>
+            <p class="course-gate-desc">
+              2. 클로드 서비스 종류 및 특징, 3. 프롬프트 공식 4+2, 4. LLM 서비스 활용 시 주의할 점 및 Claude Desktop App 과정은 로그인 후 관리자 승인이 완료된 회원에게만 공개됩니다.
+            </p>
+          </div>
+          <button type="button" class="btn-coral" id="aiGateAuthBtn">구글 로그인 / 승인 상태 확인</button>
+        </div>
+
         <!-- 2. 클로드 서비스 종류 및 특징 -->
-        <article class="lesson-section" id="claude-services">
+        <article class="lesson-section" id="claude-services" data-requires-approval hidden>
           <h3 class="section-heading">2. 클로드 서비스 종류 및 특징</h3>
           <p class="section-intro">
             Claude는 웹 브라우저에서 사용하는 <strong>Claude.AI</strong>, 내 PC 파일과 로컬 도구를 연결하는 <strong>Claude Desktop App</strong>, 터미널에서 프로젝트 전체를 직접 다루는 <strong>Claude Code CLI</strong>로 확장됩니다.
@@ -277,7 +289,7 @@
         </article>
 
         <!-- 3. 프롬프트 공식 4+2 -->
-        <article class="lesson-section" id="prompt-formula">
+        <article class="lesson-section" id="prompt-formula" data-requires-approval hidden>
           <h3 class="section-heading">3. 프롬프트 공식 4+2</h3>
           <p class="section-intro">
             원하는 결과물을 일관된 품질로 얻기 위해서는 질문의 항목과 순서를 구조화해야 합니다.
@@ -415,7 +427,7 @@
         </article>
 
         <!-- 4. LLM 서비스 활용 시 주의할 점 -->
-        <article class="lesson-section" id="llm-cautions">
+        <article class="lesson-section" id="llm-cautions" data-requires-approval hidden>
           <h3 class="section-heading">4. LLM 서비스 활용 시 주의할 점</h3>
           <p class="section-intro">
             생성형 AI는 상담 행정과 프로그램 기획 속도를 크게 높여주지만, 보안·정확성·책임 기준을 지키지 않으면 개인정보 유출이나 행정 오류로 이어질 수 있습니다.

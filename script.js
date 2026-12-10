@@ -114,7 +114,9 @@
     }
 
     tocNav.innerHTML = "";
-    const sections = Array.from(activePanel.querySelectorAll(".lesson-section"));
+    const sections = Array.from(activePanel.querySelectorAll(".lesson-section")).filter(function isVisible(sec) {
+      return !sec.hidden;
+    });
     const tocLinks = [];
 
     sections.forEach(function createTocItem(section, index) {
@@ -167,12 +169,22 @@
   }
 
   /**
-   * Claude Desktop App 과정 탭의 잠금 표시 상태를 동기화합니다.
+   * Claude Desktop App 과정 탭 및 Claude.AI 과정 2~4 섹션의 접근 제한 상태를 동기화합니다.
    */
   function syncDesktopTabLockState() {
     const unlocked = canAccessDesktopTab();
     const desktopTabBtn = document.getElementById("tab-claude-desktop");
     const desktopJumpBtn = document.querySelector('[data-jump-tab="claude-desktop"]');
+    const restrictedSections = Array.from(document.querySelectorAll("[data-requires-approval]"));
+    const aiGateCard = document.getElementById("aiCourseGateCard");
+
+    restrictedSections.forEach(function toggleSection(sec) {
+      sec.hidden = !unlocked;
+    });
+
+    if (aiGateCard) {
+      aiGateCard.hidden = unlocked;
+    }
 
     if (desktopTabBtn) {
       desktopTabBtn.classList.toggle("is-locked", !unlocked);
@@ -188,6 +200,15 @@
     if (!unlocked && desktopTabBtn && desktopTabBtn.classList.contains("is-active")) {
       activateTab(DEFAULT_TAB_ID, false);
       window.history.replaceState(null, "", "#" + DEFAULT_TAB_ID);
+      return;
+    }
+
+    // 현재 활성화된 탭의 좌측 목차도 공개된 섹션 기준으로 즉시 갱신
+    const activePanel = tabPanels.find(function isActivePanel(p) {
+      return !p.hidden;
+    });
+    if (activePanel) {
+      buildTocForPanel(activePanel);
     }
   }
 
@@ -280,6 +301,15 @@
         }
       });
     });
+
+    const aiGateAuthBtn = document.getElementById("aiGateAuthBtn");
+    if (aiGateAuthBtn) {
+      aiGateAuthBtn.addEventListener("click", function handleGateAuthClick() {
+        if (window.CLAUDE_MASTER_ACCESS && typeof window.CLAUDE_MASTER_ACCESS.requestDesktopAccess === "function") {
+          window.CLAUDE_MASTER_ACCESS.requestDesktopAccess(aiGateAuthBtn);
+        }
+      });
+    }
 
     syncDesktopTabLockState();
     window.addEventListener("claude-auth-access-change", syncDesktopTabLockState);

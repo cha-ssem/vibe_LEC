@@ -606,10 +606,64 @@ button.roadmap-item:hover {
   border-bottom: 1px solid var(--border-subtle);
 }
 
+.lesson-section[hidden] {
+  display: none;
+}
+
 .lesson-section:last-child {
   border-bottom: 0;
   margin-bottom: 0;
   padding-bottom: 0;
+}
+
+/* 비승인 사용자용 콘텐츠 잠금 안내 카드 */
+.course-gate-card[hidden] {
+  display: none;
+}
+
+.course-gate-card {
+  margin-top: 28px;
+  padding: 26px 28px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--color-primary);
+  background-color: var(--bg-surface);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.course-gate-body {
+  flex: 1 1 420px;
+}
+
+.course-gate-badge {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-active);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.course-gate-title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  color: var(--text-ink);
+}
+
+.course-gate-desc {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
 }
 
 .section-heading {
