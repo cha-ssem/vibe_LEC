@@ -174,6 +174,7 @@
   function syncDesktopTabLockState() {
     const unlocked = canAccessDesktopTab();
     const desktopTabBtn = document.getElementById("tab-claude-desktop");
+    const aiJumpBtn = document.querySelector('[data-jump-tab="claude-ai"]');
     const desktopJumpBtn = document.querySelector('[data-jump-tab="claude-desktop"]');
     const restrictedSections = Array.from(document.querySelectorAll("[data-requires-approval]"));
     const aiGateCard = document.getElementById("aiCourseGateCard");
@@ -191,6 +192,9 @@
       desktopTabBtn.title = unlocked
         ? "Claude Desktop App 과정 보기"
         : "승인된 회원만 접근할 수 있습니다. 로그인 또는 관리자 승인을 기다려 주세요.";
+    }
+    if (aiJumpBtn) {
+      aiJumpBtn.classList.toggle("is-partial-locked", !unlocked);
     }
     if (desktopJumpBtn) {
       desktopJumpBtn.classList.toggle("is-locked", !unlocked);
