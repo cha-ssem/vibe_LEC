@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LLM · Skills · Agent 핵심 개념 가이드 | CLAUDE MASTER 과정</title>
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+KR:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="report-page">
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="12" y1="2.5" x2="12" y2="21.5"></line>
+            <line x1="2.5" y1="12" x2="21.5" y2="12"></line>
+            <line x1="5.3" y1="5.3" x2="18.7" y2="18.7"></line>
+            <line x1="18.7" y1="5.3" x2="5.3" y2="18.7"></line>
+          </svg>
+        </span>
+        <span class="brand-name">LLM · Skills · Agent 핵심 개념</span>
+      </div>
+      <div class="report-header-actions">
+        <button type="button" class="preset-btn" id="closePopupBtn">창 닫기</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner report-hero-inner">
+      <div class="hero-main">
+        <span class="report-meta">바이브코딩 도입 개념 가이드</span>
+        <h1 class="hero-title">LLM · Skills · Agent 개념 바로잡기</h1>
+        <p class="hero-lead">
+          단순 질의응답(LLM 서비스)에서 출발해 전문 매뉴얼(Skills), 업무 절차(Workflow), 목표 기반 업무 위임(Agent)과 자동화(Automation)로 확장되는 전체 구조를 한눈에 정리했습니다.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <main class="report-shell">
+    <!-- 1. 전체 업무 수행 프로세스 -->
+    <section class="lesson-section">
+      <h2 class="section-heading">1. 전체 업무 수행 흐름</h2>
+      <p class="section-intro">
+        LLM 서비스로 아이디어를 구체화하고, Skills로 전문 기준을 확보하며, Agent에게 목표와 완료 기준을 위임해 실행·검증·운영까지 연결합니다.
+      </p>
+
+      <div class="flow-diagram report-table-gap">
+        <div class="flow-row">
+          <div class="flow-node">1 목표·요구사항 정의</div>
+          <span class="flow-arrow" aria-hidden="true">&#8594;</span>
+          <div class="flow-node">2 LLM으로 기획 구체화</div>
+          <span class="flow-arrow" aria-hidden="true">&#8594;</span>
+          <div class="flow-node">3 Skills 적용 기준 설정</div>
+          <span class="flow-arrow" aria-hidden="true">&#8594;</span>
+          <div class="flow-node">4 Workflow 절차 설계</div>
+        </div>
+        <div class="flow-down" aria-hidden="true">&#8595;</div>
+        <div class="flow-row">
+          <div class="flow-node">5 Agent에게 업무 위임</div>
+          <span class="flow-arrow" aria-hidden="true">&#8594;</span>
+          <div class="flow-node">6 Tools로 파일·코드 생성</div>
+          <span class="flow-arrow" aria-hidden="true">&#8594;</span>
+          <div class="flow-node">7 테스트·오류 수정 검증</div>
+        </div>
+        <div class="flow-down" aria-hidden="true">&#8595;</div>
+        <div class="flow-row">
+          <div class="flow-node">8 사용자 최종 승인·적용</div>
+          <span class="flow-arrow" aria-hidden="true">&#8594;</span>
+          <div class="flow-node is-pending">9 반복 업무 자동화·유지보수</div>
+        </div>
+      </div>
+
+      <div class="info-note">
+        <strong>참고:</strong> 실제로는 처음부터 Agent에게 목표를 위임해 기획·스킬 선택·실행 계획 수립까지 함께 수행할 수 있습니다. 모든 프로젝트마다 별도의 Skills나 Workflow를 새로 만들어야 하는 것은 아닙니다.
+      </div>
+    </section>
+
+    <!-- 2. 사람과 조직에 비유한 기술의 이해 -->
+    <section class="lesson-section">
+      <h2 class="section-heading">2. 사람과 조직에 비유한 기술의 이해</h2>
+      <p class="section-intro">
+        낯선 AI 용어의 핵심 개념을 조직의 업무 역할에 비유해 보면 각 기술이 어느 자리에서 작동하는지 바로 이해할 수 있습니다.
+      </p>
+
+      <figure class="media-figure">
+        <button
+          type="button"
+          class="image-trigger"
+          data-lightbox-src="images/LLM_Skills_Agent2.png"
+          data-lightbox-caption="LLM · Skills · Agent 개념 도식화 — 생성형 AI를 구성하는 세 가지 핵심 역할"
+          aria-label="LLM · Skills · Agent 개념 도식화 이미지 확대"
+        >
+          <img
+            src="images/LLM_Skills_Agent2.png"
+            alt="LLM · Skills · Agent 개념 도식화"
+            loading="lazy"
+          >
+          <span class="zoom-hint">클릭하여 확대</span>
+        </button>
+        <figcaption>LLM · Skills · Agent 개념 도식화</figcaption>
+      </figure>
+
+      <div class="comparison-table-wrap">
+        <table class="data-table concept-table">
+          <thead>
+            <tr>
+              <th>기술</th>
+              <th>간단한 개념</th>
+              <th>사람 및 조직에 비유</th>
+              <th>실무 적용 예시</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Human</strong></td><td>AI의 목표·권한을 정하고 최종 결과를 검증하는 주체</td><td>업무 책임자 · 담당자</td><td>목표 결정, 기준 설정 및 최종 승인</td></tr>
+            <tr><td><strong>Prompt</strong></td><td>AI에게 무엇을 어떻게 수행할지 전달하는 자연어 지시</td><td>업무 지시서</td><td>상담일지 자동화·문서 작성 요청</td></tr>
+            <tr class="is-highlight-row"><td><strong>LLM</strong></td><td>대규모 언어 데이터를 학습해 이해·추론·생성하는 AI 엔진</td><td>두뇌</td><td>이해 · 판단 · 추론 · 생성</td></tr>
+            <tr><td><strong>LLM 서비스</strong></td><td>사용자가 LLM과 대화하며 함께 작업하는 웹·앱 환경</td><td>AI와 소통하는 업무 공간</td><td>Claude, ChatGPT, Gemini</td></tr>
+            <tr><td><strong>Context</strong></td><td>AI가 정확한 판단을 내리기 위해 참고하는 배경 정보</td><td>업무 배경 및 관련 정보</td><td>센터 규정, 상담 양식, 샘플 데이터</td></tr>
+            <tr class="is-highlight-row"><td><strong>Skills</strong></td><td>반복 업무를 일관되고 전문적으로 수행하게 하는 지침 패키지</td><td>전문 역량 및 업무 매뉴얼</td><td>문서 작성(docx), 디자인·개발 지침</td></tr>
+            <tr><td><strong>Workflow</strong></td><td>업무의 순서, 입출력 형식, 검증·완료 기준을 정한 흐름</td><td>표준 업무 절차</td><td>입력 → 분석 → 작성 → 누락 검증</td></tr>
+            <tr class="is-highlight-row"><td><strong>Agent</strong></td><td>목표를 받아 스스로 계획·도구 실행·검증까지 수행하는 AI</td><td>업무 수행 담당자</td><td>목표에 맞춰 계획·실행·검증 전반 수행</td></tr>
+            <tr><td><strong>Tools</strong></td><td>AI가 실제 파일 생성·실행·검색 등 행동을 수행하는 수단</td><td>업무 수행 장비</td><td>파일 시스템, 터미널, 브라우저, Git</td></tr>
+            <tr><td><strong>MCP</strong></td><td>AI와 외부 도구·데이터베이스를 연결하는 표준 통신 규약</td><td>외부 도구·정보 연결 규약</td><td>외부 시스템·서비스 연동</td></tr>
+            <tr><td><strong>Memory</strong></td><td>세션이 바뀌어도 업무 맥락과 규칙을 유지하는 저장소</td><td>업무 기록 및 기억</td><td><code>CLAUDE.md</code>, 프로젝트 요구사항, 수정 이력</td></tr>
+            <tr><td><strong>Multi-Agent</strong></td><td>여러 전문 Agent가 역할을 분담해 협업하는 실행 구조</td><td>전문 인력으로 구성된 팀</td><td>기획·디자인·개발·검수 역할 분담</td></tr>
+            <tr><td><strong>Automation</strong></td><td>정해진 조건·일정에 따라 반복 업무를 자동 실행하는 체계</td><td>자동화된 업무 운영 체계</td><td>정기 점검, 반복 문서 생성, 자동 업데이트</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="info-note report-note">
+        <strong>한 줄 정리:</strong> LLM 서비스로 아이디어를 구체화하고, Skills로 전문성을 확보하며, Agent에게 목표를 위임하고, Tools로 실제 업무를 수행합니다. 여기에 Automation과 사람의 감독(Human Oversight)을 결합하면 지속 가능한 업무자동화로 확장할 수 있습니다.
+      </div>
+    </section>
+
+    <!-- 3. AI 활용 수준별 비교 (Level 1 ~ Level 5) -->
+    <section class="lesson-section">
+      <h2 class="section-heading">3. AI 활용 수준별 업무 방식 비교</h2>
+      <p class="section-intro">
+        일회성 질의응답(Level 1)에서 시작해 Agent와 Skills·Workflow를 결합할수록 사람의 역할은 "직접 작업"에서 "기준 설정과 최종 승인"으로 이동합니다.
+      </p>
+
+      <div class="comparison-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>수준</th>
+              <th>활용 방식</th>
+              <th>수행 흐름</th>
+              <th>사람의 역할</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Level 1</strong></td>
+              <td>LLM 서비스</td>
+              <td>질문 → 답변 → 복사 → 실행 → 수정 요청</td>
+              <td>전체 작업 주도</td>
+            </tr>
+            <tr>
+              <td><strong>Level 2</strong></td>
+              <td>LLM + Skills</td>
+              <td>업무 요청 → Skill 적용 → 표준화된 산출물 생성 → 검증</td>
+              <td>실행 및 검증 주도</td>
+            </tr>
+            <tr>
+              <td><strong>Level 3</strong></td>
+              <td>Agent + Tools</td>
+              <td>목표 위임 → 계획 → 파일 생성 → 테스트 → 수정</td>
+              <td>목표 설정 및 감독</td>
+            </tr>
+            <tr>
+              <td><strong>Level 4</strong></td>
+              <td>Agent + Skills + Tools + Workflow</td>
+              <td>목표 위임 → 전문 Skills 활용 → 제작 → 검증 → 승인 → 적용</td>
+              <td>기준 설정 및 승인</td>
+            </tr>
+            <tr>
+              <td><strong>Level 5</strong></td>
+              <td>Agent + Automation</td>
+              <td>제작·적용 → 모니터링 → 변경 감지 → 업데이트 → 재적용</td>
+              <td>운영 정책 설정 및 감독</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- 이미지 확대 라이트박스 모달 -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxCaption" hidden>
+    <div class="lightbox-backdrop" data-lightbox-close></div>
+    <div class="lightbox-dialog">
+      <div class="lightbox-toolbar">
+        <p class="lightbox-caption" id="lightboxCaption"></p>
+        <div class="lightbox-controls">
+          <button type="button" class="lightbox-btn" id="lightboxZoomBtn" aria-pressed="false">확대 (150%)</button>
+          <button type="button" class="lightbox-btn lightbox-close" id="lightboxCloseBtn" aria-label="이미지 뷰어 닫기">닫기 (ESC)</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightboxStage">
+        <img id="lightboxImage" src="" alt="">
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

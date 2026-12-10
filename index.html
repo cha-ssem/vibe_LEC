@@ -611,6 +611,29 @@ https://github.com/microsoft/markitdown</code></pre>
             코드를 직접 암기해 작성하는 대신, 업무의 흐름과 검수 기준을 자연어로 명확히 정의해 Claude Desktop App(Code 탭)이 실제 작동하는 문서와 웹 도구를 제작하도록 지시합니다.
           </p>
 
+          <!-- 바이브코딩 도입 개념 가이드 팝업 열기 -->
+          <div class="report-launch-card">
+            <div class="report-launch-body">
+              <h4 class="report-launch-title">LLM · Skills · Agent 핵심 개념 한눈에 보기</h4>
+              <p class="report-launch-desc">
+                본격적인 실습에 앞서 LLM, Prompt, Skills, Workflow, Agent, Tools의 관계와 AI 활용 수준(Level 1~5), 사람·조직 비유표를 팝업으로 확인해 보세요.
+              </p>
+            </div>
+            <button
+              type="button"
+              class="btn-coral"
+              data-report-modal-src="guide-agent-concept.html"
+              data-report-modal-title="LLM · Skills · Agent 핵심 개념 가이드"
+            >
+              <span>핵심 개념 팝업으로 보기</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+            </button>
+          </div>
+
           <!-- 3-1. 업무자동화 작업 찾기 -->
           <div class="sub-block" id="find-automation">
             <h4 class="sub-heading">3-1. 업무자동화 작업 찾기</h4>
@@ -628,18 +651,33 @@ https://github.com/microsoft/markitdown</code></pre>
                     예를 들어 학생 상담 업무를 입력하면, 상담일지 초안 자동화 같은 추천 과제를 검토하고 2시간 안에 구현할 범위를 정할 수 있습니다.
                   </p>
                 </div>
-                <a
-                  href="https://ai-work-automation-planner-kr.cosmichyacinth257.chatgpt.site"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn-coral"
-                >
-                  <span>AI 업무자동화 플래너 열기</span>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M7 17L17 7"></path>
-                    <path d="M7 7h10v10"></path>
-                  </svg>
-                </a>
+                <div class="planner-actions">
+                  <a
+                    href="https://drive.google.com/uc?export=download&id=1cXCMgYl0dCdh0Uz0mFZYj0CcAk2Jj5EE"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn-outline"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>업무자동화 MVP 워크시트</span>
+                  </a>
+                  <a
+                    href="https://ai-work-automation-planner-kr.cosmichyacinth257.chatgpt.site"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn-coral"
+                  >
+                    <span>AI 업무자동화 플래너 열기</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M7 17L17 7"></path>
+                      <path d="M7 7h10v10"></path>
+                    </svg>
+                  </a>
+                </div>
               </div>
 
               <div class="comparison-table-wrap planner-table-wrap">

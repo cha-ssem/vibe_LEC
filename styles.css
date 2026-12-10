@@ -882,6 +882,43 @@ code {
   color: var(--text-ink);
 }
 
+.planner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.btn-outline {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-canvas);
+  color: var(--text-ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.btn-outline:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background-color: var(--bg-surface);
+}
+
 .btn-coral {
   appearance: none;
   border: 0;
@@ -1921,6 +1958,41 @@ code {
 
 .report-table-gap {
   margin-bottom: 28px;
+}
+
+.concept-table {
+  table-layout: fixed;
+  min-width: 780px;
+}
+
+.concept-table th,
+.concept-table td {
+  padding: 13px 14px;
+}
+
+.concept-table th:nth-child(1),
+.concept-table td:nth-child(1) {
+  width: 13%;
+  white-space: nowrap;
+}
+
+.concept-table th:nth-child(2),
+.concept-table td:nth-child(2) {
+  width: 44%;
+}
+
+.concept-table th:nth-child(3),
+.concept-table td:nth-child(3) {
+  width: 17%;
+}
+
+.concept-table th:nth-child(4),
+.concept-table td:nth-child(4) {
+  width: 26%;
+}
+
+.concept-table tr.is-highlight-row td {
+  background-color: var(--bg-surface-soft);
 }
 
 .report-page.is-embedded .site-header {
