@@ -788,75 +788,9 @@ https://github.com/microsoft/markitdown</code></pre>
           <p class="panel-subtitle">터미널 기반 에이전트 환경 구축과 폴더 단위 업무자동화 실행</p>
         </header>
 
-        <!-- 1. LLM · Skills · Agent · MCP · Harness 구조 이해 -->
-        <article class="lesson-section" id="cli-architecture">
-          <h3 class="section-heading">1. LLM · Skills · Agent · MCP · Harness 구조 이해</h3>
-          <p class="section-intro">
-            ClaudeCode CLI를 설치하기 전에, AI 업무자동화를 구성하는 5가지 핵심 요소의 역할을 먼저 이해하면
-            터미널 환경(<strong>Harness</strong>)에서 <code>CLAUDE.md</code>, 스킬(<strong>Skills</strong>), 플러그인을 왜 설정하는지 한눈에
-            파악할 수 있습니다.
-          </p>
-
-          <figure class="media-figure">
-            <button type="button" class="image-trigger" data-lightbox-src="images/LLM_Skills_Agent3.png"
-              data-lightbox-caption="LLM · Skills · Agent · MCP · Harness 개념 도식화"
-              aria-label="LLM Skills Agent MCP Harness 개념 도식화 이미지 확대">
-              <img src="images/LLM_Skills_Agent3.png" alt="LLM, Skills, Agent, MCP, Harness 개념 도식화" loading="lazy">
-              <span class="zoom-hint">클릭하여 확대</span>
-            </button>
-            <figcaption>LLM · Skills · Agent · MCP · Harness 개념 도식화 (클릭하여 확대)</figcaption>
-          </figure>
-
-          <div class="comparison-table-wrap">
-            <table class="data-table cli-arch-table">
-              <thead>
-                <tr>
-                  <th>구성 요소</th>
-                  <th>비유 / 역할</th>
-                  <th>핵심 설명 및 실무 예시</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>LLM</strong></td>
-                  <td>생각하는 두뇌</td>
-                  <td>질문을 이해하고 답을 생성하는 기본 AI 엔진 (언어 이해, 추론·생성, 기본 사고력 / 예: Claude, ChatGPT, Gemini 핵심 모델)</td>
-                </tr>
-                <tr>
-                  <td><strong>Skills</strong></td>
-                  <td>전문 역량 · 업무 매뉴얼</td>
-                  <td>특정 업무를 일관되게 수행하도록 정리한 지침·전문 지식·작업 절차 (예: 보고서 작성법, 상담일지 작성 규칙, <code>hwpx-docs</code> 스킬)</td>
-                </tr>
-                <tr>
-                  <td><strong>Agent</strong></td>
-                  <td>실제로 일하는 담당자</td>
-                  <td>LLM과 Skills를 활용해 목표 이해 → 단계별 실행 → 결과물 완성까지 실제 업무를 수행하는 실행 주체 (예: 상담일지 자동화 Agent)</td>
-                </tr>
-                <tr>
-                  <td><strong>MCP</strong></td>
-                  <td>외부 연결 규격</td>
-                  <td>AI와 외부 도구·데이터(파일 시스템, DB, 메일, 사내 시스템 등)를 표준화된 방식으로 잇는 연결 규격</td>
-                </tr>
-                <tr>
-                  <td><strong>Harness</strong></td>
-                  <td>에이전트 실행 환경</td>
-                  <td>LLM, Skills, MCP, 파일 권한, 실행 루프를 하나로 묶어 Agent가 안전하게 일하도록 뒷받침하는 실행 환경 (예: <strong>ClaudeCode
-                      CLI</strong>)</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="info-note">
-            <strong>한 줄 정리:</strong> 똑똑한 <strong>LLM(생각)</strong>과 잘 정리된 <strong>Skills(방법)</strong>, 외부 도구 연결 규격인
-            <strong>MCP</strong>를 <strong>Harness(ClaudeCode CLI)</strong> 위에서 묶어 줄 때 비로소 실무 결과물을 완성하는
-            <strong>Agent(실행)</strong>가 작동합니다.
-          </div>
-        </article>
-
-        <!-- 2. 사전 준비 및 ClaudeCode CLI 설치 -->
+        <!-- 1. 사전 준비 및 ClaudeCode CLI 설치 -->
         <article class="lesson-section" id="cli-install">
-          <h3 class="section-heading">2. 사전 준비 및 ClaudeCode CLI 설치</h3>
+          <h3 class="section-heading">1. 사전 준비 및 ClaudeCode CLI 설치</h3>
           <p class="section-intro">
             ClaudeCode CLI는 터미널에서 직접 실행되는 공식 에이전트 도구입니다. Windows에서는 Node.js 없이도 공식 네이티브 스크립트로 간편하게 설치할 수 있습니다.
           </p>
@@ -904,7 +838,7 @@ claude</code></pre>
           </div>
 
           <div class="sub-block" id="cli-troubleshoot">
-            <h4 class="sub-heading">2-1. 자주 발생하는 설치 오류 해결</h4>
+            <h4 class="sub-heading">1-1. 자주 발생하는 설치 오류 해결</h4>
             <p class="sub-desc">
               Windows(특히 기관·실습장 PC) 환경에서 설치·최초 실행 시 자주 만나는 오류와 복구 방법입니다. 환경변수 변경 후에는 반드시 <strong>PowerShell 창을 닫고 새로
                 열어</strong> 확인합니다.
@@ -961,7 +895,7 @@ Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
           </div>
 
           <div class="sub-block" id="cli-doctor">
-            <h4 class="sub-heading">2-2. 설치 상태 점검 및 업데이트 (claude doctor)</h4>
+            <h4 class="sub-heading">1-2. 설치 상태 점검 및 업데이트 (claude doctor)</h4>
             <p class="sub-desc">
               설치를 마쳤거나 오류를 해결한 뒤에는 <code>claude doctor</code>로 실행 환경·인증·업데이트 상태를 한 번에 점검할 수 있습니다. 최신 기능과 보안 패치를 유지하려면
               주기적으로 <code>claude update</code>를 실행합니다.
@@ -980,9 +914,9 @@ claude update</code></pre>
           </div>
         </article>
 
-        <!-- 3. 핵심 환경설정 및 기본 슬래시 명령어 -->
+        <!-- 2. 핵심 환경설정 및 기본 슬래시 명령어 -->
         <article class="lesson-section" id="cli-basics">
-          <h3 class="section-heading">3. 핵심 환경설정 및 기본 슬래시 명령어</h3>
+          <h3 class="section-heading">2. 핵심 환경설정 및 기본 슬래시 명령어</h3>
           <p class="section-intro">
             프로젝트 규칙 파일(<code>CLAUDE.md</code>), 환경설정 파일(<code>settings.json</code>), 전역 스킬을 설정해 두면 매 세션마다 같은 조건을 반복 입력하지
             않아도 일관된 품질로 작업할 수 있습니다.
@@ -1020,7 +954,7 @@ claude plugin install example-skills@anthropic-agent-skills --scope user</code><
           </div>
 
           <div class="sub-block">
-            <h4 class="sub-heading">3-1. 기본 슬래시 명령어 요약</h4>
+            <h4 class="sub-heading">2-1. 기본 슬래시 명령어 요약</h4>
             <div class="comparison-table-wrap">
               <table class="data-table">
                 <thead>
@@ -1067,7 +1001,7 @@ claude plugin install example-skills@anthropic-agent-skills --scope user</code><
           </div>
 
           <div class="sub-block" id="cli-practice">
-            <h4 class="sub-heading">3-2. CLI 첫 실무 실습 예시</h4>
+            <h4 class="sub-heading">2-2. CLI 첫 실무 실습 예시</h4>
             <p class="sub-desc">
               터미널에서 <code>claude</code>를 실행한 뒤, 아래와 같이 자연어로 폴더 전체의 파일 정리와 요약 보고서 생성을 지시해 보세요.
             </p>
@@ -1085,9 +1019,9 @@ claude plugin install example-skills@anthropic-agent-skills --scope user</code><
           </div>
         </article>
 
-        <!-- 4. 한글(HWPX) 문서 자동화 플러그인 (BlackBuddle/hwpx-docs) -->
+        <!-- 3. 한글(HWPX) 문서 자동화 플러그인 (BlackBuddle/hwpx-docs) -->
         <article class="lesson-section" id="cli-hwpx">
-          <h3 class="section-heading">4. 한글(HWPX) 문서 자동화 플러그인 (BlackBuddle/hwpx-docs)</h3>
+          <h3 class="section-heading">3. 한글(HWPX) 문서 자동화 플러그인 (BlackBuddle/hwpx-docs)</h3>
           <p class="section-intro">
             <a href="https://github.com/BlackBuddle/hwpx-docs" target="_blank"
               rel="noopener noreferrer">BlackBuddle/hwpx-docs</a>는 한컴오피스 한글 프로그램 없이도 Claude Code에서 <strong>HWPX(OWPML,
@@ -1130,7 +1064,7 @@ claude plugin install example-skills@anthropic-agent-skills --scope user</code><
           </div>
 
           <div class="sub-block" id="cli-hwpx-prompt">
-            <h4 class="sub-heading">4-1. 첫 지시 예문</h4>
+            <h4 class="sub-heading">3-1. 첫 지시 예문</h4>
             <p class="sub-desc">
               설치가 끝나면 작업 폴더의 메모 파일이나 보고 내용을 바탕으로 아래와 같이 첫 한글 문서 작성을 지시해 보세요.
             </p>
@@ -1144,7 +1078,7 @@ claude plugin install example-skills@anthropic-agent-skills --scope user</code><
           </div>
 
           <div class="sub-block" id="cli-hwpx-ecosystem">
-            <h4 class="sub-heading">4-2. 함께 알아두면 좋은 한글(HWP · HWPX) 관련 오픈소스</h4>
+            <h4 class="sub-heading">3-2. 함께 알아두면 좋은 한글(HWP · HWPX) 관련 오픈소스</h4>
             <p class="sub-desc">
               업무 환경과 목적(스킬 기반 문서 제작, 공문서 변환·MCP 연동, 데스크톱 통합 편집기)에 따라 아래 오픈소스 도구들도 함께 검토해 볼 수 있습니다.
             </p>

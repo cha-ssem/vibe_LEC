@@ -1014,27 +1014,6 @@ code {
   white-space: nowrap;
 }
 
-/* CLI 구조 이해 표 열 너비 및 안내 박스 간격 */
-#cli-architecture .comparison-table-wrap {
-  margin-top: 24px;
-}
-
-.cli-arch-table th:nth-child(1),
-.cli-arch-table td:nth-child(1) {
-  width: 112px;
-  white-space: nowrap;
-}
-
-.cli-arch-table th:nth-child(2),
-.cli-arch-table td:nth-child(2) {
-  width: 196px;
-  white-space: nowrap;
-}
-
-#cli-architecture .info-note {
-  margin-top: 20px;
-}
-
 .comparison-table-wrap + .code-panel {
   margin-top: 20px;
 }
