@@ -169,13 +169,15 @@
   }
 
   /**
-   * Claude Desktop App 과정 탭 및 Claude.AI 과정 2~4 섹션의 접근 제한 상태를 동기화합니다.
+   * Claude Desktop App / ClaudeCode CLI 과정 탭 및 Claude.AI 과정 2~4 섹션의 접근 제한 상태를 동기화합니다.
    */
   function syncDesktopTabLockState() {
     const unlocked = canAccessDesktopTab();
     const desktopTabBtn = document.getElementById("tab-claude-desktop");
+    const cliTabBtn = document.getElementById("tab-claude-cli");
     const aiJumpBtn = document.querySelector('[data-jump-tab="claude-ai"]');
     const desktopJumpBtn = document.querySelector('[data-jump-tab="claude-desktop"]');
+    const cliJumpBtn = document.querySelector('[data-jump-tab="claude-cli"]');
     const restrictedSections = Array.from(document.querySelectorAll("[data-requires-approval]"));
     const aiGateCard = document.getElementById("aiCourseGateCard");
 
@@ -193,15 +195,27 @@
         ? "Claude Desktop App 과정 보기"
         : "승인된 회원만 접근할 수 있습니다. 로그인 또는 관리자 승인을 기다려 주세요.";
     }
+    if (cliTabBtn) {
+      cliTabBtn.classList.toggle("is-locked", !unlocked);
+      cliTabBtn.title = unlocked
+        ? "ClaudeCode CLI 과정 보기"
+        : "승인된 회원만 접근할 수 있습니다. 로그인 또는 관리자 승인을 기다려 주세요.";
+    }
     if (aiJumpBtn) {
       aiJumpBtn.classList.toggle("is-partial-locked", !unlocked);
     }
     if (desktopJumpBtn) {
       desktopJumpBtn.classList.toggle("is-locked", !unlocked);
     }
+    if (cliJumpBtn) {
+      cliJumpBtn.classList.toggle("is-locked", !unlocked);
+    }
 
-    // 접근 권한이 회수된 경우(로그아웃·반려 등) 열려 있던 Desktop 탭에서 기본 탭으로 복귀
-    if (!unlocked && desktopTabBtn && desktopTabBtn.classList.contains("is-active")) {
+    // 접근 권한이 회수된 경우(로그아웃·반려 등) 열려 있던 승인 전용 탭에서 기본 탭으로 복귀
+    const isRestrictedActive =
+      (desktopTabBtn && desktopTabBtn.classList.contains("is-active")) ||
+      (cliTabBtn && cliTabBtn.classList.contains("is-active"));
+    if (!unlocked && isRestrictedActive) {
       activateTab(DEFAULT_TAB_ID, false);
       window.history.replaceState(null, "", "#" + DEFAULT_TAB_ID);
       return;
@@ -223,8 +237,10 @@
    * @param {HTMLElement | null} triggerEl - 클릭한 트리거 요소
    */
   function activateTab(tabId, shouldScrollTop, triggerEl) {
-    if (tabId === "claude-desktop" && !canAccessDesktopTab()) {
-      showToast("승인된 회원만 'Claude Desktop App 과정'에 접근할 수 있습니다.");
+    const isRestrictedTab = tabId === "claude-desktop" || tabId === "claude-cli";
+    if (isRestrictedTab && !canAccessDesktopTab()) {
+      const courseName = tabId === "claude-cli" ? "ClaudeCode CLI 과정" : "Claude Desktop App 과정";
+      showToast("승인된 회원만 '" + courseName + "'에 접근할 수 있습니다.");
       if (window.CLAUDE_MASTER_ACCESS && typeof window.CLAUDE_MASTER_ACCESS.requestDesktopAccess === "function") {
         window.CLAUDE_MASTER_ACCESS.requestDesktopAccess(triggerEl || null);
       }
@@ -319,7 +335,7 @@
     window.addEventListener("claude-auth-access-change", syncDesktopTabLockState);
 
     const initialTab =
-      validTabIds.includes(hashId) && (hashId !== "claude-desktop" || canAccessDesktopTab())
+      validTabIds.includes(hashId) && ((hashId !== "claude-desktop" && hashId !== "claude-cli") || canAccessDesktopTab())
         ? hashId
         : DEFAULT_TAB_ID;
     activateTab(initialTab, false);
