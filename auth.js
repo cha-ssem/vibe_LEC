@@ -1412,6 +1412,10 @@
     if (event.key !== "Escape") {
       return;
     }
+    const lightboxEl = document.getElementById("lightbox");
+    if (lightboxEl && !lightboxEl.hidden) {
+      return;
+    }
     if (adminModal && !adminModal.hidden) {
       closeAdminModal();
     } else if (!authModal.hidden) {

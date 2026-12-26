@@ -464,7 +464,14 @@
     }
     lightboxEl.hidden = true;
     lightboxImage.src = "";
-    document.body.style.overflow = "";
+    const adminModalEl = document.getElementById("adminModal");
+    const captureModalEl = document.getElementById("captureModal");
+    const hasOpenModal =
+      (adminModalEl && !adminModalEl.hidden) ||
+      (captureModalEl && !captureModalEl.hidden);
+    if (!hasOpenModal) {
+      document.body.style.overflow = "";
+    }
     setLightboxZoom(false);
 
     if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === "function") {
