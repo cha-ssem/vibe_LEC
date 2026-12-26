@@ -392,6 +392,8 @@
           name: name,
           org: org,
           dept: dept,
+          organization: org,
+          department: dept,
           updatedAt: fb.fsMod.serverTimestamp()
         },
         { merge: true }

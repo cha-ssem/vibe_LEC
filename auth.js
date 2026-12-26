@@ -434,8 +434,8 @@
             name: name,
             role: role,
             email: email,
-            org: data.org || "",
-            dept: data.dept || "",
+            org: data.org || data.organization || "",
+            dept: data.dept || data.department || "",
             isAdmin: adminFlag,
             status: status
           });
@@ -679,8 +679,8 @@
         name: freshData.name || displayName,
         role: resolvedRole,
         email: userEmail,
-        org: freshData.org || "",
-        dept: freshData.dept || "",
+        org: freshData.org || freshData.organization || "",
+        dept: freshData.dept || freshData.department || "",
         isAdmin: adminFlag,
         status: resolvedStatus
       });
@@ -767,8 +767,8 @@
         name: displayName,
         role: finalRole,
         email: emailToUse,
-        org: profile.org || "",
-        dept: profile.dept || "",
+        org: profile.org || profile.organization || "",
+        dept: profile.dept || profile.department || "",
         isAdmin: finalIsAdmin,
         status: finalStatus
       });
@@ -961,8 +961,8 @@
             name: displayName,
             role: finalRole,
             email: userEmail,
-            org: data.org || "",
-            dept: data.dept || "",
+            org: data.org || data.organization || "",
+            dept: data.dept || data.department || "",
             isAdmin: adminFlag,
             status: finalStatus
           });
@@ -1190,8 +1190,8 @@
               name: d.name || "",
               userId: d.userId || "",
               email: email,
-              organization: d.organization || "",
-              department: d.department || "",
+              organization: d.organization || d.org || "",
+              department: d.department || d.dept || "",
               provider: d.provider || "password",
               role: adminFlag ? (d.role || "admin") : (d.role || "staff"),
               roleLabel: d.roleLabel || (ROLE_DETAILS[d.role] ? ROLE_DETAILS[d.role].label : (adminFlag ? "관리자" : "교직원")),
@@ -1319,6 +1319,21 @@
     if (!adminModal || !currentUserState || !currentUserState.isAdmin) {
       return;
     }
+    const adminUsersPanel = document.getElementById("adminUsersPanel");
+    const adminCapturesPanel = document.getElementById("adminCapturesPanel");
+    const adminViewTabs = Array.from(document.querySelectorAll("[data-admin-view]"));
+    if (adminUsersPanel) {
+      adminUsersPanel.hidden = false;
+    }
+    if (adminCapturesPanel) {
+      adminCapturesPanel.hidden = true;
+    }
+    adminViewTabs.forEach(function resetTab(tab) {
+      const isUsers = tab.getAttribute("data-admin-view") === "users";
+      tab.classList.toggle("is-active", isUsers);
+      tab.setAttribute("aria-selected", isUsers ? "true" : "false");
+    });
+
     adminModal.hidden = false;
     document.body.style.overflow = "hidden";
     subscribeAdminUsers();

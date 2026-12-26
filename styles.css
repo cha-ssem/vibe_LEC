@@ -3104,6 +3104,10 @@ code {
 }
 
 /* 관리자 대시보드 탭 전환 & 부서별 캡처 갤러리 */
+.admin-view-panel[hidden] {
+  display: none;
+}
+
 .admin-view-tabs {
   display: flex;
   gap: 8px;
