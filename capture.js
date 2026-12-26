@@ -65,6 +65,21 @@
   const adminExportZipBtn = document.getElementById("adminExportZipBtn");
   const adminCaptureStatusEl = document.getElementById("adminCaptureStatusMsg");
   const adminCaptureGroups = document.getElementById("adminCaptureGroups");
+  const adminCurrentStagePill = document.getElementById("adminCurrentStagePill");
+  const adminCloseStageBtn = document.getElementById("adminCloseStageBtn");
+  const adminExpandAllStagesBtn = document.getElementById("adminExpandAllStagesBtn");
+  const adminCollapseAllStagesBtn = document.getElementById("adminCollapseAllStagesBtn");
+  const adminGithubTokenBtn = document.getElementById("adminGithubTokenBtn");
+  const adminResetAllCapturesBtn = document.getElementById("adminResetAllCapturesBtn");
+  const adminGithubPanel = document.getElementById("adminGithubPanel");
+  const adminGithubTokenInput = document.getElementById("adminGithubTokenInput");
+  const adminGithubTokenSaveBtn = document.getElementById("adminGithubTokenSaveBtn");
+  const adminGithubTokenClearBtn = document.getElementById("adminGithubTokenClearBtn");
+
+  const GITHUB_REPO_OWNER = "cha-ssem";
+  const GITHUB_REPO_NAME = "vibe_LEC";
+  const GITHUB_REPO_BRANCH = "main";
+  const GITHUB_PAT_STORAGE_KEY = "claude_master_gh_pat";
 
   if (!profileModal || !captureModal) {
     return;
@@ -74,9 +89,12 @@
   let myCapturesCache = [];
   let adminCapturesCache = [];
   let activeAdminCaptureDept = "all";
+  let currentCaptureStage = 1;
+  const collapsedStages = new Set();
   let openCaptureAfterProfileSave = false;
   let unsubscribeMyCaptures = null;
   let unsubscribeAdminCaptures = null;
+  let unsubscribeCaptureStage = null;
 
   /**
    * 현재 로그인된 사용자 정보를 반환합니다.
@@ -602,6 +620,12 @@
 
     try {
       const fb = await window.CLAUDE_MASTER_AUTH.ensureFirebase();
+      const stageSnap = await fb.fsMod.getDoc(fb.fsMod.doc(fb.db, "settings", "captureState")).catch(function ignore() { return null; });
+      const activeStage = stageSnap && stageSnap.exists() && Number(stageSnap.data().currentStage) >= 1
+        ? Math.floor(Number(stageSnap.data().currentStage))
+        : currentCaptureStage;
+      currentCaptureStage = activeStage;
+
       const capturesCol = fb.fsMod.collection(fb.db, "captures");
       const safeDept = sanitizePathSegment(user.dept);
       const safeName = sanitizePathSegment(user.name);
@@ -617,6 +641,7 @@
           userEmail: user.email || "",
           org: user.org,
           dept: user.dept,
+          stage: activeStage,
           fileName: fileName,
           memo: memo,
           imageDataUrl: item.dataUrl,
@@ -633,8 +658,8 @@
       if (captureMemoInput) {
         captureMemoInput.value = "";
       }
-      setStatus(captureStatusEl, total + "장의 캡처 이미지가 성공적으로 업로드되었습니다.", "success");
-      showToast("캡처 " + total + "장이 업로드되었습니다.");
+      setStatus(captureStatusEl, activeStage + "단계에 " + total + "장의 캡처 이미지가 성공적으로 업로드되었습니다.", "success");
+      showToast(activeStage + "단계 캡처 " + total + "장이 업로드되었습니다.");
     } catch (error) {
       const msg = window.CLAUDE_MASTER_AUTH.formatFirebaseError
         ? window.CLAUDE_MASTER_AUTH.formatFirebaseError(error)
@@ -695,7 +720,8 @@
 
       const sub = document.createElement("span");
       sub.className = "capture-card-sub";
-      sub.textContent = item.dept + " · " + formatDateTime(item.createdAtMs) + " · " + formatBytes(item.sizeBytes);
+      const itemStage = Number(item.stage) >= 1 ? Math.floor(Number(item.stage)) : 1;
+      sub.textContent = itemStage + "단계 · " + item.dept + " · " + formatDateTime(item.createdAtMs) + " · " + formatBytes(item.sizeBytes);
 
       meta.appendChild(title);
       meta.appendChild(sub);
@@ -983,11 +1009,13 @@
     try {
       const usedPaths = new Set();
       const entries = targets.map(function buildEntry(item, idx) {
+        const stageNum = Number(item.stage) >= 1 ? Math.floor(Number(item.stage)) : 1;
+        const stageFolder = stageNum + "단계";
         const deptFolder = sanitizePathSegment(item.dept || "미지정");
         const baseName = sanitizePathSegment((item.fileName || "capture").replace(/\.jpe?g$/i, ""));
-        let filePath = "images/captures/" + deptFolder + "/" + baseName + ".jpg";
+        let filePath = "images/captures/" + stageFolder + "/" + deptFolder + "/" + baseName + ".jpg";
         if (usedPaths.has(filePath)) {
-          filePath = "images/captures/" + deptFolder + "/" + baseName + "_" + (idx + 1) + ".jpg";
+          filePath = "images/captures/" + stageFolder + "/" + deptFolder + "/" + baseName + "_" + (idx + 1) + ".jpg";
         }
         usedPaths.add(filePath);
         return {
@@ -1088,7 +1116,7 @@
       adminCaptureDeptChips.appendChild(chip);
     });
 
-    // 필터된 항목을 부서별로 그룹핑
+    // 필터된 항목을 단계별 -> 부서별로 그룹핑
     const filtered = getFilteredAdminCaptures();
     adminCaptureGroups.textContent = "";
 
@@ -1100,113 +1128,406 @@
       return;
     }
 
-    const grouped = {};
-    filtered.forEach(function groupItem(item) {
-      const dept = item.dept || "부서 미지정";
-      if (!grouped[dept]) {
-        grouped[dept] = [];
+    const stageMap = {};
+    filtered.forEach(function groupByStage(item) {
+      const stageNum = Number(item.stage) >= 1 ? Math.floor(Number(item.stage)) : 1;
+      if (!stageMap[stageNum]) {
+        stageMap[stageNum] = [];
       }
-      grouped[dept].push(item);
+      stageMap[stageNum].push(item);
     });
 
-    Object.keys(grouped)
-      .sort(function compareDept(a, b) { return a.localeCompare(b, "ko"); })
-      .forEach(function renderGroup(dept) {
-        const items = grouped[dept];
-        const section = document.createElement("section");
-        section.className = "capture-dept-section";
+    const sortedStages = Object.keys(stageMap)
+      .map(function toNum(k) { return Number(k); })
+      .sort(function compareStage(a, b) { return a - b; });
 
-        const header = document.createElement("div");
-        header.className = "capture-dept-header";
+    sortedStages.forEach(function renderStageBlock(stageNum) {
+      const stageItems = stageMap[stageNum];
+      const isClosed = stageNum < currentCaptureStage;
+      const isCollapsed = collapsedStages.has(stageNum);
 
-        const heading = document.createElement("h3");
-        heading.className = "capture-dept-title";
-        heading.textContent = dept;
+      const stageWrap = document.createElement("div");
+      stageWrap.className = "capture-stage-block" + (isCollapsed ? " is-collapsed" : "");
 
-        const countBadge = document.createElement("span");
-        countBadge.className = "capture-dept-count";
-        countBadge.textContent = items.length + "장";
+      const stageHeader = document.createElement("div");
+      stageHeader.className = "capture-stage-header";
 
-        header.appendChild(heading);
-        header.appendChild(countBadge);
+      const stageTitleGroup = document.createElement("div");
+      stageTitleGroup.className = "capture-stage-title-group";
 
-        const grid = document.createElement("div");
-        grid.className = "capture-gallery-grid";
+      const stageTitle = document.createElement("h3");
+      stageTitle.className = "capture-stage-title";
+      stageTitle.textContent = stageNum + "단계";
 
-        items.forEach(function renderCard(item) {
-          const card = document.createElement("div");
-          card.className = "capture-card";
+      const stageBadge = document.createElement("span");
+      stageBadge.className = "capture-stage-badge " + (isClosed ? "is-closed" : "is-active");
+      stageBadge.textContent = isClosed ? "마감됨" : "진행 중";
 
-          const imgBtn = document.createElement("button");
-          imgBtn.type = "button";
-          imgBtn.className = "capture-card-thumb-btn";
-          imgBtn.addEventListener("click", function expandAdminImg() {
-            const cap =
-              "[" + dept + "] " + (item.org ? item.org + " · " : "") +
-              (item.userName || "회원") + (item.memo ? " — " + item.memo : "");
-            openImageInLightbox(item.imageDataUrl, cap, imgBtn);
+      const stageCount = document.createElement("span");
+      stageCount.className = "capture-dept-count";
+      stageCount.textContent = "총 " + stageItems.length + "장";
+
+      stageTitleGroup.appendChild(stageTitle);
+      stageTitleGroup.appendChild(stageBadge);
+      stageTitleGroup.appendChild(stageCount);
+
+      const toggleBtn = document.createElement("button");
+      toggleBtn.type = "button";
+      toggleBtn.className = "preset-btn capture-stage-toggle-btn";
+      toggleBtn.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
+      toggleBtn.textContent = isCollapsed ? "보이기 ▾" : "숨기기 ▴";
+      toggleBtn.addEventListener("click", function handleToggleStage() {
+        if (collapsedStages.has(stageNum)) {
+          collapsedStages.delete(stageNum);
+        } else {
+          collapsedStages.add(stageNum);
+        }
+        renderAdminCaptureGallery();
+      });
+
+      stageHeader.appendChild(stageTitleGroup);
+      stageHeader.appendChild(toggleBtn);
+      stageWrap.appendChild(stageHeader);
+
+      const stageBody = document.createElement("div");
+      stageBody.className = "capture-stage-body";
+      stageBody.hidden = isCollapsed;
+
+      const grouped = {};
+      stageItems.forEach(function groupItem(item) {
+        const dept = item.dept || "부서 미지정";
+        if (!grouped[dept]) {
+          grouped[dept] = [];
+        }
+        grouped[dept].push(item);
+      });
+
+      Object.keys(grouped)
+        .sort(function compareDept(a, b) { return a.localeCompare(b, "ko"); })
+        .forEach(function renderGroup(dept) {
+          const items = grouped[dept];
+          const section = document.createElement("section");
+          section.className = "capture-dept-section";
+
+          const header = document.createElement("div");
+          header.className = "capture-dept-header";
+
+          const heading = document.createElement("h4");
+          heading.className = "capture-dept-title";
+          heading.textContent = dept;
+
+          const countBadge = document.createElement("span");
+          countBadge.className = "capture-dept-count";
+          countBadge.textContent = items.length + "장";
+
+          header.appendChild(heading);
+          header.appendChild(countBadge);
+
+          const grid = document.createElement("div");
+          grid.className = "capture-gallery-grid";
+
+          items.forEach(function renderCard(item) {
+            const card = document.createElement("div");
+            card.className = "capture-card";
+
+            const imgBtn = document.createElement("button");
+            imgBtn.type = "button";
+            imgBtn.className = "capture-card-thumb-btn";
+            imgBtn.addEventListener("click", function expandAdminImg() {
+              const cap =
+                "[" + stageNum + "단계 · " + dept + "] " + (item.org ? item.org + " · " : "") +
+                (item.userName || "회원") + (item.memo ? " — " + item.memo : "");
+              openImageInLightbox(item.imageDataUrl, cap, imgBtn);
+            });
+
+            const img = document.createElement("img");
+            img.src = item.imageDataUrl;
+            img.alt = stageNum + "단계 " + dept + " " + (item.userName || "") + " 캡처";
+            img.loading = "lazy";
+            imgBtn.appendChild(img);
+
+            const body = document.createElement("div");
+            body.className = "capture-card-body";
+
+            const author = document.createElement("div");
+            author.className = "capture-card-author";
+            author.textContent = (item.userName || "회원") + (item.org ? " (" + item.org + ")" : "");
+
+            if (item.memo) {
+              const memoEl = document.createElement("p");
+              memoEl.className = "capture-card-memo";
+              memoEl.textContent = item.memo;
+              body.appendChild(author);
+              body.appendChild(memoEl);
+            } else {
+              body.appendChild(author);
+            }
+
+            const sub = document.createElement("span");
+            sub.className = "capture-card-sub";
+            sub.textContent = formatDateTime(item.createdAtMs) + " · JPG " + formatBytes(item.sizeBytes);
+            body.appendChild(sub);
+
+            const actions = document.createElement("div");
+            actions.className = "capture-card-actions";
+
+            const dlBtn = document.createElement("button");
+            dlBtn.type = "button";
+            dlBtn.className = "admin-action-btn is-pending";
+            dlBtn.textContent = "JPG 저장";
+            dlBtn.addEventListener("click", function handleDl() {
+              downloadSingleJpg(item);
+            });
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "admin-action-btn is-reject";
+            delBtn.textContent = "삭제";
+            delBtn.addEventListener("click", function handleDel() {
+              deleteCaptureDoc(item.id, adminCaptureStatusEl);
+            });
+
+            actions.appendChild(dlBtn);
+            actions.appendChild(delBtn);
+
+            card.appendChild(imgBtn);
+            card.appendChild(body);
+            card.appendChild(actions);
+            grid.appendChild(card);
           });
 
-          const img = document.createElement("img");
-          img.src = item.imageDataUrl;
-          img.alt = dept + " " + (item.userName || "") + " 캡처";
-          img.loading = "lazy";
-          imgBtn.appendChild(img);
-
-          const body = document.createElement("div");
-          body.className = "capture-card-body";
-
-          const author = document.createElement("div");
-          author.className = "capture-card-author";
-          author.textContent = (item.userName || "회원") + (item.org ? " (" + item.org + ")" : "");
-
-          if (item.memo) {
-            const memoEl = document.createElement("p");
-            memoEl.className = "capture-card-memo";
-            memoEl.textContent = item.memo;
-            body.appendChild(author);
-            body.appendChild(memoEl);
-          } else {
-            body.appendChild(author);
-          }
-
-          const sub = document.createElement("span");
-          sub.className = "capture-card-sub";
-          sub.textContent = formatDateTime(item.createdAtMs) + " · JPG " + formatBytes(item.sizeBytes);
-          body.appendChild(sub);
-
-          const actions = document.createElement("div");
-          actions.className = "capture-card-actions";
-
-          const dlBtn = document.createElement("button");
-          dlBtn.type = "button";
-          dlBtn.className = "admin-action-btn is-pending";
-          dlBtn.textContent = "JPG 저장";
-          dlBtn.addEventListener("click", function handleDl() {
-            downloadSingleJpg(item);
-          });
-
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "admin-action-btn is-reject";
-          delBtn.textContent = "삭제";
-          delBtn.addEventListener("click", function handleDel() {
-            deleteCaptureDoc(item.id, adminCaptureStatusEl);
-          });
-
-          actions.appendChild(dlBtn);
-          actions.appendChild(delBtn);
-
-          card.appendChild(imgBtn);
-          card.appendChild(body);
-          card.appendChild(actions);
-          grid.appendChild(card);
+          section.appendChild(header);
+          section.appendChild(grid);
+          stageBody.appendChild(section);
         });
 
-        section.appendChild(header);
-        section.appendChild(grid);
-        adminCaptureGroups.appendChild(section);
+      stageWrap.appendChild(stageBody);
+      adminCaptureGroups.appendChild(stageWrap);
+    });
+  }
+
+  /**
+   * 현재 진행 중인 단계 표시 UI를 갱신합니다.
+   */
+  function syncStageControlUI() {
+    if (adminCurrentStagePill) {
+      adminCurrentStagePill.textContent = "현재 " + currentCaptureStage + "단계 진행 중";
+    }
+    if (adminCloseStageBtn) {
+      adminCloseStageBtn.textContent = currentCaptureStage + "단계 마감 → " + (currentCaptureStage + 1) + "단계 시작";
+    }
+  }
+
+  /**
+   * GitHub 삭제 연동 버튼 상태를 동기화합니다.
+   */
+  function syncGithubTokenUI() {
+    const savedToken = window.localStorage.getItem(GITHUB_PAT_STORAGE_KEY) || "";
+    if (adminGithubTokenBtn) {
+      adminGithubTokenBtn.textContent = savedToken ? "GitHub 삭제 연동됨 ✓" : "GitHub 삭제 연동";
+      adminGithubTokenBtn.classList.toggle("is-connected", Boolean(savedToken));
+    }
+  }
+
+  /**
+   * Firestore settings/captureState 문서를 실시간 구독해 현재 단계를 동기화합니다.
+   */
+  async function subscribeCaptureStageState() {
+    if (unsubscribeCaptureStage) {
+      unsubscribeCaptureStage();
+      unsubscribeCaptureStage = null;
+    }
+    try {
+      const fb = await window.CLAUDE_MASTER_AUTH.ensureFirebase();
+      const stateRef = fb.fsMod.doc(fb.db, "settings", "captureState");
+      unsubscribeCaptureStage = fb.fsMod.onSnapshot(
+        stateRef,
+        function onStageSnap(snap) {
+          if (snap.exists() && Number(snap.data().currentStage) >= 1) {
+            currentCaptureStage = Math.floor(Number(snap.data().currentStage));
+          } else {
+            currentCaptureStage = 1;
+          }
+          syncStageControlUI();
+          renderAdminCaptureGallery();
+        },
+        function onStageErr() {
+          syncStageControlUI();
+        }
+      );
+    } catch (error) {
+      syncStageControlUI();
+    }
+  }
+
+  /**
+   * 현재 단계를 마감하고 다음 단계(N+1단계)로 전환합니다.
+   */
+  async function handleCloseCurrentStage() {
+    const user = getCurrentUser();
+    if (!user || !user.isAdmin) {
+      return;
+    }
+    const prevStage = currentCaptureStage;
+    const nextStage = prevStage + 1;
+    if (!window.confirm("현재 " + prevStage + "단계를 마감하고 " + nextStage + "단계를 시작하시겠습니까?\n마감 이후 업로드되는 이미지는 '" + nextStage + "단계'로 묶여 표시됩니다.")) {
+      return;
+    }
+
+    if (adminCloseStageBtn) {
+      adminCloseStageBtn.disabled = true;
+    }
+    try {
+      const fb = await window.CLAUDE_MASTER_AUTH.ensureFirebase();
+      await fb.fsMod.setDoc(
+        fb.fsMod.doc(fb.db, "settings", "captureState"),
+        {
+          currentStage: nextStage,
+          updatedAt: fb.fsMod.serverTimestamp()
+        },
+        { merge: true }
+      );
+      currentCaptureStage = nextStage;
+      syncStageControlUI();
+      renderAdminCaptureGallery();
+      setStatus(adminCaptureStatusEl, prevStage + "단계가 마감되었습니다. 이후 업로드되는 이미지는 '" + nextStage + "단계'로 분류됩니다.", "success");
+      showToast(prevStage + "단계 마감 완료 → " + nextStage + "단계 시작");
+    } catch (error) {
+      const msg = window.CLAUDE_MASTER_AUTH.formatFirebaseError
+        ? window.CLAUDE_MASTER_AUTH.formatFirebaseError(error)
+        : "단계 마감 처리 중 오류가 발생했습니다. Firestore 보안 규칙(settings 컬렉션)을 확인해 주세요.";
+      setStatus(adminCaptureStatusEl, msg, "error");
+    } finally {
+      if (adminCloseStageBtn) {
+        adminCloseStageBtn.disabled = false;
+      }
+    }
+  }
+
+  /**
+   * GitHub 저장소의 images/captures/ 하위 파일을 REST API로 일괄 삭제합니다.
+   * @param {string} token - 관리자 브라우저에 저장된 GitHub PAT
+   * @returns {Promise<number>} 삭제된 파일 수
+   */
+  async function deleteGithubCapturesFolder(token) {
+    const headers = {
+      Authorization: "Bearer " + token,
+      Accept: "application/vnd.github+json"
+    };
+
+    const treeUrl =
+      "https://api.github.com/repos/" + GITHUB_REPO_OWNER + "/" + GITHUB_REPO_NAME +
+      "/git/trees/" + GITHUB_REPO_BRANCH + "?recursive=1";
+    const treeRes = await fetch(treeUrl, { headers: headers });
+    if (!treeRes.ok) {
+      throw new Error("GitHub 저장소 조회 실패 (HTTP " + treeRes.status + "). 토큰 권한을 확인해 주세요.");
+    }
+    const treeData = await treeRes.json();
+    const targetFiles = (treeData.tree || []).filter(function isCaptureBlob(entry) {
+      return entry.type === "blob" && String(entry.path || "").startsWith("images/captures/");
+    });
+
+    if (targetFiles.length === 0) {
+      return 0;
+    }
+
+    let deletedCount = 0;
+    for (let i = 0; i < targetFiles.length; i += 1) {
+      const file = targetFiles[i];
+      const encodedPath = file.path.split("/").map(encodeURIComponent).join("/");
+      const delUrl =
+        "https://api.github.com/repos/" + GITHUB_REPO_OWNER + "/" + GITHUB_REPO_NAME +
+        "/contents/" + encodedPath;
+      const delRes = await fetch(delUrl, {
+        method: "DELETE",
+        headers: Object.assign({ "Content-Type": "application/json" }, headers),
+        body: JSON.stringify({
+          message: "chore: 관리자 전체 초기화로 캡처 이미지 삭제 (" + file.path + ")",
+          sha: file.sha,
+          branch: GITHUB_REPO_BRANCH
+        })
       });
+      if (!delRes.ok) {
+        throw new Error("GitHub 파일 삭제 실패 (" + file.path + ", HTTP " + delRes.status + ")");
+      }
+      deletedCount += 1;
+    }
+
+    return deletedCount;
+  }
+
+  /**
+   * 모든 업로드된 캡처 이미지를 Firestore에서 삭제하고 1단계로 초기화합니다.
+   * GitHub PAT가 연동되어 있으면 GitHub 저장소의 images/captures/ 이미지도 함께 삭제합니다.
+   */
+  async function handleResetAllCaptures() {
+    const user = getCurrentUser();
+    if (!user || !user.isAdmin) {
+      return;
+    }
+    const ghToken = (window.localStorage.getItem(GITHUB_PAT_STORAGE_KEY) || "").trim();
+    const confirmMsg =
+      "모든 단계의 캡처 이미지(" + adminCapturesCache.length + "건)를 영구 삭제하고 1단계로 초기화합니다.\n" +
+      (ghToken
+        ? "• 연동된 GitHub 저장소(images/captures/)의 이미지 파일도 함께 삭제됩니다.\n"
+        : "• 참고: GitHub 삭제 연동 토큰이 없어 Firestore만 초기화됩니다.\n") +
+      "\n정말 전체 초기화를 진행하시겠습니까?";
+
+    if (!window.confirm(confirmMsg)) {
+      return;
+    }
+
+    if (adminResetAllCapturesBtn) {
+      adminResetAllCapturesBtn.disabled = true;
+    }
+    setStatus(adminCaptureStatusEl, "전체 캡처 이미지를 초기화하는 중입니다...", "info");
+
+    try {
+      const fb = await window.CLAUDE_MASTER_AUTH.ensureFirebase();
+      const snap = await fb.fsMod.getDocs(fb.fsMod.collection(fb.db, "captures"));
+      const deletePromises = [];
+      snap.forEach(function queueDelete(docSnap) {
+        deletePromises.push(fb.fsMod.deleteDoc(fb.fsMod.doc(fb.db, "captures", docSnap.id)));
+      });
+      await Promise.all(deletePromises);
+
+      await fb.fsMod.setDoc(
+        fb.fsMod.doc(fb.db, "settings", "captureState"),
+        {
+          currentStage: 1,
+          updatedAt: fb.fsMod.serverTimestamp()
+        },
+        { merge: true }
+      );
+
+      currentCaptureStage = 1;
+      collapsedStages.clear();
+      syncStageControlUI();
+
+      let ghSummary = "";
+      if (ghToken) {
+        setStatus(adminCaptureStatusEl, "Firestore 초기화 완료. GitHub 저장소의 images/captures/ 파일을 삭제하는 중입니다...", "info");
+        const ghDeleted = await deleteGithubCapturesFolder(ghToken);
+        ghSummary = ghDeleted > 0
+          ? " GitHub 저장소 파일 " + ghDeleted + "개도 함께 삭제되었습니다."
+          : " (GitHub images/captures/ 폴더에는 삭제할 파일이 없었습니다.)";
+      } else {
+        ghSummary = " GitHub 저장소까지 자동 삭제하려면 상단 [GitHub 삭제 연동]에 토큰을 등록해 주세요.";
+      }
+
+      setStatus(
+        adminCaptureStatusEl,
+        "전체 초기화 완료: Firestore 캡처 " + deletePromises.length + "건 삭제 및 1단계로 복원되었습니다." + ghSummary,
+        "success"
+      );
+      showToast("모든 캡처 이미지가 초기화되었습니다.");
+    } catch (error) {
+      setStatus(adminCaptureStatusEl, error.message || "초기화 중 오류가 발생했습니다.", "error");
+    } finally {
+      if (adminResetAllCapturesBtn) {
+        adminResetAllCapturesBtn.disabled = false;
+      }
+    }
   }
 
   /**
@@ -1393,14 +1714,80 @@
 
   if (openAdminBtn) {
     openAdminBtn.addEventListener("click", function handleAdminOpen() {
+      subscribeCaptureStageState();
       subscribeAdminCaptures();
+      syncGithubTokenUI();
     });
   }
 
   if (adminRefreshBtn) {
     adminRefreshBtn.addEventListener("click", function handleAdminRefresh() {
+      subscribeCaptureStageState();
       subscribeAdminCaptures();
     });
+  }
+
+  if (adminCloseStageBtn) {
+    adminCloseStageBtn.addEventListener("click", handleCloseCurrentStage);
+  }
+
+  if (adminExpandAllStagesBtn) {
+    adminExpandAllStagesBtn.addEventListener("click", function handleExpandAll() {
+      collapsedStages.clear();
+      renderAdminCaptureGallery();
+    });
+  }
+
+  if (adminCollapseAllStagesBtn) {
+    adminCollapseAllStagesBtn.addEventListener("click", function handleCollapseAll() {
+      adminCapturesCache.forEach(function markStage(item) {
+        const s = Number(item.stage) >= 1 ? Math.floor(Number(item.stage)) : 1;
+        collapsedStages.add(s);
+      });
+      renderAdminCaptureGallery();
+    });
+  }
+
+  if (adminGithubTokenBtn && adminGithubPanel) {
+    adminGithubTokenBtn.addEventListener("click", function handleToggleGithubPanel() {
+      adminGithubPanel.hidden = !adminGithubPanel.hidden;
+      if (!adminGithubPanel.hidden && adminGithubTokenInput) {
+        adminGithubTokenInput.value = window.localStorage.getItem(GITHUB_PAT_STORAGE_KEY) || "";
+        adminGithubTokenInput.focus();
+      }
+    });
+  }
+
+  if (adminGithubTokenSaveBtn && adminGithubTokenInput) {
+    adminGithubTokenSaveBtn.addEventListener("click", function handleSaveGithubToken() {
+      const token = adminGithubTokenInput.value.trim();
+      if (!token) {
+        setStatus(adminCaptureStatusEl, "GitHub Personal Access Token을 입력해 주세요.", "error");
+        return;
+      }
+      window.localStorage.setItem(GITHUB_PAT_STORAGE_KEY, token);
+      syncGithubTokenUI();
+      if (adminGithubPanel) {
+        adminGithubPanel.hidden = true;
+      }
+      setStatus(adminCaptureStatusEl, "GitHub 삭제 연동 토큰이 현재 브라우저에 안전하게 저장되었습니다.", "success");
+      showToast("GitHub 삭제 연동이 설정되었습니다.");
+    });
+  }
+
+  if (adminGithubTokenClearBtn) {
+    adminGithubTokenClearBtn.addEventListener("click", function handleClearGithubToken() {
+      window.localStorage.removeItem(GITHUB_PAT_STORAGE_KEY);
+      if (adminGithubTokenInput) {
+        adminGithubTokenInput.value = "";
+      }
+      syncGithubTokenUI();
+      setStatus(adminCaptureStatusEl, "GitHub 삭제 연동이 해제되었습니다.", "info");
+    });
+  }
+
+  if (adminResetAllCapturesBtn) {
+    adminResetAllCapturesBtn.addEventListener("click", handleResetAllCaptures);
   }
 
   if (adminCaptureSearchInput) {
@@ -1428,4 +1815,6 @@
   });
 
   syncProfileIndicators();
+  syncStageControlUI();
+  syncGithubTokenUI();
 })();

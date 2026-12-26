@@ -3219,6 +3219,155 @@ code {
   font-weight: 600;
 }
 
+/* 단계별 마감 · 보이기/숨기기 · 전체 초기화 제어 바 */
+.capture-stage-control-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface-soft);
+}
+
+.capture-stage-status,
+.capture-stage-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.capture-stage-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.capture-stage-btn {
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+.capture-tool-btn {
+  padding: 7px 11px;
+  font-size: 12.5px;
+}
+
+.capture-tool-btn.is-connected {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.capture-reset-btn {
+  padding: 7px 12px;
+  font-size: 12.5px;
+}
+
+.capture-github-panel {
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+}
+
+.capture-github-desc {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.capture-github-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.capture-github-row .admin-search-input {
+  flex: 1 1 260px;
+}
+
+/* 단계별 접기/펼치기 블록 */
+.capture-stage-block {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface-soft);
+  overflow: hidden;
+}
+
+.capture-stage-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.capture-stage-block.is-collapsed .capture-stage-header {
+  border-bottom: 0;
+}
+
+.capture-stage-title-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.capture-stage-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-ink);
+}
+
+.capture-stage-badge {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.capture-stage-badge.is-active {
+  background-color: rgba(93, 184, 114, 0.16);
+  color: var(--color-success);
+}
+
+.capture-stage-badge.is-closed {
+  background-color: rgba(142, 139, 130, 0.18);
+  color: var(--text-secondary);
+}
+
+.capture-stage-toggle-btn {
+  padding: 6px 12px;
+  font-size: 12.5px;
+}
+
+.capture-stage-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.capture-stage-body[hidden] {
+  display: none;
+}
+
 @media (max-width: 640px) {
   .capture-mine-grid,
   .capture-gallery-grid {

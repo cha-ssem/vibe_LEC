@@ -1415,6 +1415,35 @@ claude plugin install example-skills@anthropic-agent-skills --scope user</code><
 
         <!-- 탭 2: 부서별 캡처 갤러리 (관리자 전용) -->
         <div class="admin-view-panel" id="adminCapturesPanel" hidden>
+          <!-- 단계 마감 · 표시 토글 · 전체 초기화 제어 바 -->
+          <div class="capture-stage-control-bar">
+            <div class="capture-stage-status">
+              <span class="capture-stage-pill" id="adminCurrentStagePill">현재 1단계 진행 중</span>
+              <button type="button" class="btn-coral capture-stage-btn" id="adminCloseStageBtn">
+                현재 단계 마감 → 다음 단계 시작
+              </button>
+            </div>
+            <div class="capture-stage-tools">
+              <button type="button" class="preset-btn capture-tool-btn" id="adminExpandAllStagesBtn">전체 펼치기</button>
+              <button type="button" class="preset-btn capture-tool-btn" id="adminCollapseAllStagesBtn">전체 접기</button>
+              <button type="button" class="preset-btn capture-tool-btn" id="adminGithubTokenBtn">GitHub 삭제 연동</button>
+              <button type="button" class="admin-action-btn is-reject capture-reset-btn" id="adminResetAllCapturesBtn">전체 초기화</button>
+            </div>
+          </div>
+
+          <!-- 관리자 브라우저 전용 GitHub 삭제 연동 설정 패널 (기본 숨김) -->
+          <div class="capture-github-panel" id="adminGithubPanel" hidden>
+            <p class="capture-github-desc">
+              관리자 브라우저에만 저장되는 GitHub Fine-grained PAT(<code>cha-ssem/vibe_LEC</code>의 Contents 쓰기 권한)를 입력하면,
+              <strong>전체 초기화</strong> 클릭 시 GitHub 저장소의 <code>images/captures/</code> 이미지도 함께 자동 삭제됩니다. (코드·서버에는 저장되지 않습니다.)
+            </p>
+            <div class="capture-github-row">
+              <input type="password" id="adminGithubTokenInput" class="admin-search-input" placeholder="github_pat_... 또는 ghp_... 토큰 입력">
+              <button type="button" class="preset-btn" id="adminGithubTokenSaveBtn">토큰 저장</button>
+              <button type="button" class="admin-action-btn is-reject" id="adminGithubTokenClearBtn">연동 해제</button>
+            </div>
+          </div>
+
           <div class="capture-admin-toolbar">
             <div class="capture-dept-chips" id="adminCaptureDeptChips" role="tablist" aria-label="부서별 필터"></div>
             <div class="capture-admin-actions">
@@ -1425,7 +1454,7 @@ claude plugin install example-skills@anthropic-agent-skills --scope user</code><
             </div>
           </div>
           <p class="capture-export-hint">
-            다운로드한 ZIP 파일의 압축을 프로젝트 루트에 풀면 <code>images/captures/부서명/*.jpg</code> 경로로 바로 정리되어 GitHub에 커밋할 수 있습니다.
+            다운로드한 ZIP 파일의 압축을 프로젝트 루트에 풀면 <code>images/captures/N단계/부서명/*.jpg</code> 경로로 정리되어 GitHub에 커밋할 수 있습니다.
           </p>
           <div class="auth-status" id="adminCaptureStatusMsg" role="status" aria-live="polite" hidden></div>
           <div class="capture-dept-groups" id="adminCaptureGroups">
