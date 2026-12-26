@@ -1334,6 +1334,10 @@
       tab.setAttribute("aria-selected", isUsers ? "true" : "false");
     });
 
+    if (adminSearchInput) {
+      adminSearchInput.value = "";
+    }
+
     adminModal.hidden = false;
     document.body.style.overflow = "hidden";
     subscribeAdminUsers();

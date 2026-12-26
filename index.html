@@ -1388,7 +1388,8 @@ claude plugin install example-skills@anthropic-agent-skills --scope user</code><
               <button type="button" class="admin-filter-btn" data-admin-filter="approved">승인 완료</button>
               <button type="button" class="admin-filter-btn" data-admin-filter="rejected">반려</button>
             </div>
-            <input type="search" id="adminSearchInput" class="admin-search-input" placeholder="이름, 이메일, 소속 검색...">
+            <input type="search" id="adminSearchInput" name="admin_user_search_nofill" class="admin-search-input"
+              autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" placeholder="이름, 이메일, 소속 검색...">
           </div>
 
           <div class="auth-status" id="adminStatusMsg" role="status" aria-live="polite" hidden></div>
@@ -1438,7 +1439,8 @@ claude plugin install example-skills@anthropic-agent-skills --scope user</code><
               <strong>전체 초기화</strong> 클릭 시 GitHub 저장소의 <code>images/captures/</code> 이미지도 함께 자동 삭제됩니다. (코드·서버에는 저장되지 않습니다.)
             </p>
             <div class="capture-github-row">
-              <input type="password" id="adminGithubTokenInput" class="admin-search-input" placeholder="github_pat_... 또는 ghp_... 토큰 입력">
+              <input type="password" id="adminGithubTokenInput" name="github_pat_nofill" class="admin-search-input"
+                autocomplete="new-password" placeholder="github_pat_... 또는 ghp_... 토큰 입력">
               <button type="button" class="preset-btn" id="adminGithubTokenSaveBtn">토큰 저장</button>
               <button type="button" class="admin-action-btn is-reject" id="adminGithubTokenClearBtn">연동 해제</button>
             </div>
@@ -1447,7 +1449,8 @@ claude plugin install example-skills@anthropic-agent-skills --scope user</code><
           <div class="capture-admin-toolbar">
             <div class="capture-dept-chips" id="adminCaptureDeptChips" role="tablist" aria-label="부서별 필터"></div>
             <div class="capture-admin-actions">
-              <input type="search" id="adminCaptureSearchInput" class="admin-search-input" placeholder="부서명, 작성자, 메모 검색...">
+              <input type="search" id="adminCaptureSearchInput" name="admin_capture_search_nofill" class="admin-search-input"
+                autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" placeholder="부서명, 작성자, 메모 검색...">
               <button type="button" class="btn-coral capture-export-btn" id="adminExportZipBtn">
                 <span>GitHub images/ ZIP 일괄 다운로드</span>
               </button>
@@ -1629,10 +1632,11 @@ claude plugin install example-skills@anthropic-agent-skills --scope user</code><
     </div>
   </div>
 
-  <!-- 우측 하단 빠른 링크 네비게이션 (승인된 회원 및 관리자 전용) -->
+  <!-- 우측 하단 빠른 링크 네비게이션 (승인된 회원 및 관리자 전용 — 아이콘 토글 방식) -->
   <nav class="quick-nav" id="quickNav" aria-label="빠른 외부 링크" hidden>
-    <span class="quick-nav-title">빠른 이동</span>
-    <ul class="quick-nav-list">
+    <div class="quick-nav-menu" id="quickNavMenu" hidden>
+      <span class="quick-nav-title">빠른 이동</span>
+      <ul class="quick-nav-list">
       <li>
         <a href="https://claude.ai/" target="_blank" rel="noopener noreferrer">
           <span>Claude.ai</span>
@@ -1724,7 +1728,23 @@ claude plugin install example-skills@anthropic-agent-skills --scope user</code><
           </svg>
         </button>
       </li>
-    </ul>
+      </ul>
+    </div>
+    <button type="button" class="quick-nav-fab" id="quickNavToggleBtn" aria-expanded="false"
+      aria-controls="quickNavMenu" aria-label="빠른 이동 메뉴 열기" title="빠른 이동">
+      <svg class="quick-nav-fab-icon is-menu" width="22" height="22" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+      </svg>
+      <svg class="quick-nav-fab-icon is-close" width="22" height="22" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
   </nav>
 
   <!-- 복사 완료 토스트 -->

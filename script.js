@@ -607,6 +607,30 @@
     });
   }
 
+  /**
+   * 우측 하단 빠른 이동 플로팅 아이콘 토글을 초기화합니다.
+   */
+  function initQuickNavToggle() {
+    const quickNavEl = document.getElementById("quickNav");
+    const toggleBtn = document.getElementById("quickNavToggleBtn");
+    const menuEl = document.getElementById("quickNavMenu");
+    if (!quickNavEl || !toggleBtn || !menuEl) {
+      return;
+    }
+
+    function setQuickNavOpen(isOpen) {
+      quickNavEl.classList.toggle("is-open", isOpen);
+      menuEl.hidden = !isOpen;
+      toggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      toggleBtn.setAttribute("aria-label", isOpen ? "빠른 이동 메뉴 닫기" : "빠른 이동 메뉴 열기");
+    }
+
+    toggleBtn.addEventListener("click", function handleQuickNavToggle() {
+      const nextOpen = !quickNavEl.classList.contains("is-open");
+      setQuickNavOpen(nextOpen);
+    });
+  }
+
   // 다른 모듈(capture.js 등)에서 라이트박스와 토스트를 재사용할 수 있도록 전역 인터페이스 제공
   window.CLAUDE_MASTER_UI = {
     openLightbox: openLightbox,
@@ -619,4 +643,5 @@
   initCopyButtons();
   initLightbox();
   initReportModal();
+  initQuickNavToggle();
 })();
