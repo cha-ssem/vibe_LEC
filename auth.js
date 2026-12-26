@@ -61,6 +61,7 @@
   const openAuthBtn = document.getElementById("openAuthModalBtn");
   const authUserBox = document.getElementById("authUserBox");
   const authUserLabel = document.getElementById("authUserLabel");
+  const openProfileModalBtn = document.getElementById("openProfileModalBtn");
   const quickNav = document.getElementById("quickNav");
   const adminQuickNavItem = document.getElementById("adminQuickNavItem");
   const openAdminBtn = document.getElementById("openAdminDashboardBtn");
@@ -241,6 +242,7 @@
     currentUserState = userProfile || null;
     if (!openAuthBtn || !authUserBox || !authUserLabel) {
       notifyAccessChange();
+      window.dispatchEvent(new CustomEvent("claude-auth-state-change", { detail: { user: currentUserState } }));
       return;
     }
     if (userProfile) {
@@ -251,6 +253,9 @@
       authUserLabel.title = roleInfo.label;
       openAuthBtn.hidden = true;
       authUserBox.hidden = false;
+      if (openProfileModalBtn) {
+        openProfileModalBtn.hidden = !canAccessDesktopCourse();
+      }
       if (adminQuickNavItem) {
         adminQuickNavItem.hidden = !isAdmin;
       }
@@ -262,6 +267,9 @@
       authUserLabel.removeAttribute("title");
       openAuthBtn.hidden = false;
       authUserBox.hidden = true;
+      if (openProfileModalBtn) {
+        openProfileModalBtn.hidden = true;
+      }
       if (adminQuickNavItem) {
         adminQuickNavItem.hidden = true;
       }
@@ -270,7 +278,24 @@
       }
     }
     notifyAccessChange();
+    window.dispatchEvent(new CustomEvent("claude-auth-state-change", { detail: { user: currentUserState } }));
   }
+
+  // capture.js 등 외부 모듈에서 인증 상태와 Firebase 핸들을 안전하게 공유하기 위한 인터페이스
+  window.CLAUDE_MASTER_AUTH = {
+    getUser: function getUser() {
+      return currentUserState;
+    },
+    ensureFirebase: ensureFirebase,
+    canAccessDesktop: canAccessDesktopCourse,
+    formatFirebaseError: formatFirebaseError,
+    updateLocalProfile: function updateLocalProfile(patch) {
+      if (!currentUserState || !patch) {
+        return;
+      }
+      updateHeaderAuthState(Object.assign({}, currentUserState, patch));
+    }
+  };
 
   // script.js에서 과정 접근 권한을 확인하고 로그인/승인 대기 모달을 열 수 있도록 전역 인터페이스 제공
   window.CLAUDE_MASTER_ACCESS = {
@@ -405,9 +430,12 @@
           const wasPendingModalOpen = !authModal.hidden && pendingView && !pendingView.hidden;
 
           updateHeaderAuthState({
+            uid: uid,
             name: name,
             role: role,
             email: email,
+            org: data.org || "",
+            dept: data.dept || "",
             isAdmin: adminFlag,
             status: status
           });
@@ -605,6 +633,8 @@
             uid: user.uid,
             name: displayName,
             email: userEmail,
+            org: "",
+            dept: "",
             role: resolvedRole,
             roleLabel: roleLabel,
             isAdmin: adminFlag,
@@ -633,7 +663,7 @@
           ), 8000);
         }
       } catch (dbError) {
-        updateHeaderAuthState({ name: displayName, role: resolvedRole, email: userEmail, isAdmin: adminFlag, status: resolvedStatus });
+        updateHeaderAuthState({ uid: user.uid, name: displayName, role: resolvedRole, email: userEmail, org: "", dept: "", isAdmin: adminFlag, status: resolvedStatus });
         setStatusMessage(
           loginStatusEl,
           displayName + "님, Google 로그인은 완료되었으나 Firestore 저장에 실패했습니다. (Firestore 생성 여부 및 보안 규칙을 확인해 주세요)",
@@ -642,7 +672,18 @@
         return;
       }
 
-      updateHeaderAuthState({ name: displayName, role: resolvedRole, email: userEmail, isAdmin: adminFlag, status: resolvedStatus });
+      const freshSnap = await withTimeout(fb.fsMod.getDoc(fb.fsMod.doc(fb.db, "users", user.uid)), 6000).catch(function ignore() { return null; });
+      const freshData = freshSnap && freshSnap.exists() ? freshSnap.data() : {};
+      updateHeaderAuthState({
+        uid: user.uid,
+        name: freshData.name || displayName,
+        role: resolvedRole,
+        email: userEmail,
+        org: freshData.org || "",
+        dept: freshData.dept || "",
+        isAdmin: adminFlag,
+        status: resolvedStatus
+      });
       subscribeUserApprovalStatus(user.uid);
 
       if (adminFlag || resolvedStatus === "approved") {
@@ -721,7 +762,16 @@
       );
 
       const displayName = profile.name || user.displayName || emailToUse.split("@")[0];
-      updateHeaderAuthState({ name: displayName, role: finalRole, email: emailToUse, isAdmin: finalIsAdmin, status: finalStatus });
+      updateHeaderAuthState({
+        uid: user.uid,
+        name: displayName,
+        role: finalRole,
+        email: emailToUse,
+        org: profile.org || "",
+        dept: profile.dept || "",
+        isAdmin: finalIsAdmin,
+        status: finalStatus
+      });
       subscribeUserApprovalStatus(user.uid);
       idLoginForm.reset();
 
@@ -907,9 +957,12 @@
           }
 
           updateHeaderAuthState({
+            uid: user.uid,
             name: displayName,
             role: finalRole,
             email: userEmail,
+            org: data.org || "",
+            dept: data.dept || "",
             isAdmin: adminFlag,
             status: finalStatus
           });
@@ -917,9 +970,12 @@
         } catch (error) {
           const fallbackAdmin = isAdminEmail(user.email || "");
           updateHeaderAuthState({
+            uid: user.uid,
             name: user.displayName || "학습자",
             role: fallbackAdmin ? "admin" : "staff",
             email: user.email || "",
+            org: "",
+            dept: "",
             isAdmin: fallbackAdmin,
             status: fallbackAdmin ? "approved" : "pending"
           });

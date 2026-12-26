@@ -553,9 +553,8 @@
       if (modalExternalLink) {
         modalExternalLink.setAttribute("href", src);
       }
-      if (modalFrame.getAttribute("src") !== src) {
-        modalFrame.setAttribute("src", src);
-      }
+      const separator = src.includes("?") ? "&" : "?";
+      modalFrame.setAttribute("src", src + separator + "v=" + Date.now());
       modalEl.hidden = false;
       document.body.style.overflow = "hidden";
       if (modalCloseBtn) {
@@ -600,6 +599,12 @@
       }
     });
   }
+
+  // 다른 모듈(capture.js 등)에서 라이트박스와 토스트를 재사용할 수 있도록 전역 인터페이스 제공
+  window.CLAUDE_MASTER_UI = {
+    openLightbox: openLightbox,
+    showToast: showToast
+  };
 
   // 전체 기능 초기화
   initTheme();
