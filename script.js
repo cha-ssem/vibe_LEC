@@ -128,7 +128,7 @@
       const link = document.createElement("a");
       link.className = index === 0 ? "toc-link is-active" : "toc-link";
       link.href = "#" + section.id;
-      link.textContent = heading.textContent.trim();
+      link.textContent = (section.dataset.tocTitle || heading.textContent).trim();
       tocNav.appendChild(link);
       tocLinks.push({ id: section.id, link: link });
     });
