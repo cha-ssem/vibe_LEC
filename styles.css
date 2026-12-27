@@ -555,19 +555,155 @@ button.roadmap-item:hover {
   font-weight: 500;
 }
 
+/* Claude Desktop App 과정 전용 사이드바 반복 흐름 SVG 카드 */
+.desktop-flow-card[hidden] {
+  display: none;
+}
+
+.desktop-flow-card {
+  margin-bottom: 20px;
+  padding: 14px 14px 12px;
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface-soft);
+  border: 1px solid var(--border-subtle);
+}
+
+.desktop-flow-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.desktop-flow-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-ink);
+}
+
+.desktop-flow-badge {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.desktop-flow-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.flow-svg-box {
+  fill: var(--bg-canvas);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.flow-svg-box.is-loop {
+  stroke: rgba(204, 120, 92, 0.45);
+}
+
+.flow-svg-loop-zone {
+  fill: var(--color-primary-soft);
+  stroke: var(--color-primary);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+
+.flow-svg-num-bg {
+  fill: var(--bg-surface-strong);
+}
+
+.flow-svg-num-bg.is-accent {
+  fill: var(--color-primary);
+}
+
+.flow-svg-num {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: var(--text-ink);
+}
+
+.flow-svg-num.is-accent {
+  fill: var(--text-on-primary);
+}
+
+.flow-svg-label {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  fill: var(--text-ink);
+}
+
+.flow-svg-loop-text {
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 700;
+  fill: var(--color-primary);
+  paint-order: stroke;
+  stroke: var(--bg-surface-soft);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
 .notice-box {
   padding: 18px;
   border-radius: var(--radius-lg);
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-left: 3px solid var(--color-primary);
+  transition: padding var(--transition-fast);
+}
+
+.notice-box.is-compact {
+  padding: 12px 14px;
+}
+
+.notice-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.notice-box.is-compact .notice-header {
+  margin-bottom: 0;
 }
 
 .notice-title {
-  margin: 0 0 6px;
+  margin: 0;
   font-size: 13.5px;
   font-weight: 600;
   color: var(--text-ink);
+}
+
+.notice-toggle-btn[hidden] {
+  display: none;
+}
+
+.notice-toggle-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 2px 4px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-primary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.notice-toggle-btn:hover {
+  color: var(--color-primary-active);
+  text-decoration: underline;
 }
 
 .notice-text {
@@ -575,6 +711,10 @@ button.roadmap-item:hover {
   font-size: 13px;
   color: var(--text-secondary);
   line-height: 1.55;
+}
+
+.notice-box.is-compact .notice-text {
+  display: none;
 }
 
 /* ==========================================================================
@@ -2559,7 +2699,7 @@ code {
 }
 
 .quick-nav-menu {
-  min-width: 192px;
+  min-width: 224px;
   padding: 12px 14px;
   border-radius: var(--radius-lg);
   background-color: var(--bg-dark);
@@ -2847,6 +2987,13 @@ code {
 
 .quick-nav-btn--capture.is-locked {
   opacity: 0.72;
+}
+
+.quick-nav-sub {
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.85;
+  white-space: nowrap;
 }
 
 .quick-nav-dot {

@@ -269,6 +269,21 @@
       buildTocForPanel(targetPanel);
     }
 
+    const desktopFlowCard = document.getElementById("desktopFlowCard");
+    if (desktopFlowCard) {
+      desktopFlowCard.hidden = tabId !== "claude-desktop";
+    }
+
+    const sidebarNoticeBox = document.getElementById("sidebarNoticeBox");
+    const noticeToggleBtn = document.getElementById("noticeToggleBtn");
+    if (sidebarNoticeBox && noticeToggleBtn) {
+      const isDesktopTab = tabId === "claude-desktop";
+      noticeToggleBtn.hidden = !isDesktopTab;
+      sidebarNoticeBox.classList.toggle("is-compact", isDesktopTab);
+      noticeToggleBtn.setAttribute("aria-expanded", isDesktopTab ? "false" : "true");
+      noticeToggleBtn.textContent = "더보기 ▾";
+    }
+
     if (shouldScrollTop) {
       const mainEl = document.getElementById("main-content");
       if (mainEl) {
@@ -631,6 +646,23 @@
     });
   }
 
+  /**
+   * Claude Desktop App 탭의 '실습 데이터 보안 원칙' 더보기 토글을 초기화합니다.
+   */
+  function initSidebarNoticeToggle() {
+    const noticeBox = document.getElementById("sidebarNoticeBox");
+    const toggleBtn = document.getElementById("noticeToggleBtn");
+    if (!noticeBox || !toggleBtn) {
+      return;
+    }
+
+    toggleBtn.addEventListener("click", function handleNoticeToggle() {
+      const isNowCompact = noticeBox.classList.toggle("is-compact");
+      toggleBtn.setAttribute("aria-expanded", isNowCompact ? "false" : "true");
+      toggleBtn.textContent = isNowCompact ? "더보기 ▾" : "접기 ▴";
+    });
+  }
+
   // 다른 모듈(capture.js 등)에서 라이트박스와 토스트를 재사용할 수 있도록 전역 인터페이스 제공
   window.CLAUDE_MASTER_UI = {
     openLightbox: openLightbox,
@@ -644,4 +676,5 @@
   initLightbox();
   initReportModal();
   initQuickNavToggle();
+  initSidebarNoticeToggle();
 })();

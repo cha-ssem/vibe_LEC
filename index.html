@@ -134,9 +134,74 @@
         <h2 class="sidebar-heading">현재 과정 목차</h2>
         <nav id="tocNav" class="toc-nav" aria-label="섹션 이동"></nav>
 
-        <div class="notice-box" role="note">
-          <h3 class="notice-title">실습 데이터 보안 원칙</h3>
-          <p class="notice-text">
+        <!-- Claude Desktop App 과정 전용: 바이브코딩 반복 흐름 SVG 도식 카드 -->
+        <div class="desktop-flow-card" id="desktopFlowCard" role="region" aria-label="바이브코딩 실습 반복 흐름" hidden>
+          <div class="desktop-flow-header">
+            <h3 class="desktop-flow-title">바이브코딩 실습 흐름</h3>
+            <span class="desktop-flow-badge">↻ 3·4 반복</span>
+          </div>
+          <svg class="desktop-flow-svg" viewBox="0 0 226 220" role="img"
+            aria-label="1. AI 업무자동화 플래너로 지시문 생성, 2. Claude에 지시문 요청 및 실행, 3. 실행 결과 확인 및 테스트, 4. 수정사항 정리하여 Claude에 요청, 다시 3번으로 반복">
+            <defs>
+              <marker id="flowArrowMuted" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--text-muted)"></path>
+              </marker>
+              <marker id="flowArrowCoral" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--color-primary)"></path>
+              </marker>
+            </defs>
+
+            <!-- 1단계 -->
+            <rect class="flow-svg-box" x="6" y="4" width="176" height="36" rx="8"></rect>
+            <circle class="flow-svg-num-bg" cx="24" cy="22" r="9"></circle>
+            <text class="flow-svg-num" x="24" y="25.5" text-anchor="middle">1</text>
+            <text class="flow-svg-label" x="39" y="26">플래너로 지시문 생성</text>
+
+            <!-- 1 -> 2 화살표 -->
+            <line x1="94" y1="40" x2="94" y2="52" stroke="var(--text-muted)" stroke-width="1.5" marker-end="url(#flowArrowMuted)"></line>
+
+            <!-- 2단계 -->
+            <rect class="flow-svg-box" x="6" y="56" width="176" height="36" rx="8"></rect>
+            <circle class="flow-svg-num-bg" cx="24" cy="74" r="9"></circle>
+            <text class="flow-svg-num" x="24" y="77.5" text-anchor="middle">2</text>
+            <text class="flow-svg-label" x="39" y="78">Claude 요청 및 실행</text>
+
+            <!-- 2 -> 3 화살표 -->
+            <line x1="94" y1="92" x2="94" y2="110" stroke="var(--color-primary)" stroke-width="1.5" marker-end="url(#flowArrowCoral)"></line>
+
+            <!-- 3~4 반복 루프 영역 -->
+            <rect class="flow-svg-loop-zone" x="2" y="106" width="222" height="110" rx="10"></rect>
+
+            <!-- 3단계 -->
+            <rect class="flow-svg-box is-loop" x="8" y="116" width="166" height="36" rx="8"></rect>
+            <circle class="flow-svg-num-bg is-accent" cx="26" cy="134" r="9"></circle>
+            <text class="flow-svg-num is-accent" x="26" y="137.5" text-anchor="middle">3</text>
+            <text class="flow-svg-label" x="41" y="138">실행 결과 확인·테스트</text>
+
+            <!-- 3 -> 4 화살표 -->
+            <line x1="91" y1="152" x2="91" y2="165" stroke="var(--color-primary)" stroke-width="1.5" marker-end="url(#flowArrowCoral)"></line>
+
+            <!-- 4단계 -->
+            <rect class="flow-svg-box is-loop" x="8" y="169" width="166" height="36" rx="8"></rect>
+            <circle class="flow-svg-num-bg is-accent" cx="26" cy="187" r="9"></circle>
+            <text class="flow-svg-num is-accent" x="26" y="190.5" text-anchor="middle">4</text>
+            <text class="flow-svg-label" x="41" y="191">수정사항 정리·재요청</text>
+
+            <!-- 4 -> 3 순환 화살표 (우측 루프) -->
+            <path d="M 174 187 H 198 Q 210 187 210 175 V 146 Q 210 134 198 134 H 178"
+              fill="none" stroke="var(--color-primary)" stroke-width="1.8" stroke-linecap="round"
+              marker-end="url(#flowArrowCoral)"></path>
+            <text class="flow-svg-loop-text" x="210" y="164" text-anchor="middle">반복</text>
+          </svg>
+        </div>
+
+        <div class="notice-box" id="sidebarNoticeBox" role="note">
+          <div class="notice-header">
+            <h3 class="notice-title">실습 데이터 보안 원칙</h3>
+            <button type="button" class="notice-toggle-btn" id="noticeToggleBtn" aria-expanded="false"
+              aria-controls="sidebarNoticeText" hidden>더보기 ▾</button>
+          </div>
+          <p class="notice-text" id="sidebarNoticeText">
             재학생·졸업생·지역청년의 실명, 학번, 연락처 및 민감 상담 기록(성격·대인관계·가족관계 등) 원본은 절대 입력하지 마세요.
             실습 시에는 반드시 가명 처리된 데이터나 교육용 샘플 데이터를 사용합니다.
           </p>
@@ -1701,7 +1766,7 @@ claude plugin install example-skills@anthropic-agent-skills --scope user</code><
       </li>
       <li class="quick-nav-member-item">
         <button type="button" class="quick-nav-btn quick-nav-btn--member" id="quickProfileBtn">
-          <span>내 정보 수정</span>
+          <span>내 정보 수정 <small class="quick-nav-sub">(부서명 정확히)</small></span>
           <span class="quick-nav-dot" id="quickProfileDot" hidden aria-label="소속·부서 입력 필요"></span>
         </button>
       </li>
